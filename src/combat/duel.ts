@@ -1,5 +1,5 @@
 import { Condition, faceHit, type Face, type Protection } from './damage.ts'
-import { dt, type Pose, type Vec3 } from './math.ts'
+import { check, dt, type Pose, type Vec3 } from './math.ts'
 import { Weapon, type Gun, type GunnerCommand, type Mount, type Ray } from './weapon.ts'
 
 export type Side = 0 | 1
@@ -8,7 +8,10 @@ export type Pair<T> = readonly [T, T]
 export interface Loadout { readonly mount: Mount; readonly gun: Gun; readonly protection: Protection }
 export interface Shot extends Ray { readonly id: number; readonly shooter: Side }
 
-/** Reported by whatever casts the shots, when one reaches the opposing car. */
+/**
+ * Reported by whatever casts the shots, when one reaches the opposing car.
+ * Report only the closest contact. If a shot is reported twice, the first counts.
+ */
 export interface Hit {
   readonly shot: number
   /** Outward world-space surface normal. Zero is accepted if the cast has none. */
@@ -23,6 +26,14 @@ export interface HitReport {
   readonly dealt: number
 }
 
+export interface CarState {
+  readonly armor: Readonly<Record<Face, number>>
+  readonly integrity: number
+  readonly mobility: number
+  /** Mount travel away from its installed heading. */
+  readonly offset: number
+}
+
 export interface Result { readonly winner: Side | null; readonly reason: 'knockout' | 'time' }
 
 /**
@@ -31,13 +42,15 @@ export interface Result { readonly winner: Side | null; readonly reason: 'knocko
  *   2. the caller casts those shots against the world
  *   3. resolve() applies the hits, then judges the match once
  * Both cars fire before either takes damage, so neither side benefits from going first.
+ * mobility() then applies to the engine force of the next tick.
  */
 export class Duel {
   readonly limit: number
   private readonly loadouts: Pair<Loadout>
   private weapons!: Pair<Weapon>
   private conditions!: Pair<Condition>
-  private pending: Shot[] = []
+  /** Shots awaiting resolve(), or null between ticks. */
+  private pending: Shot[] | null = null
   private nextShot = 0
   tick = 0
   result: Result | null = null
@@ -46,16 +59,16 @@ export class Duel {
   constructor(loadouts: Pair<Loadout>, seconds: number) {
     this.loadouts = loadouts
     this.limit = Math.round(seconds / dt)
+    check(this.limit >= 1 && Number.isFinite(this.limit), 'match length must be at least one tick')
     this.rematch()
   }
 
-  /** Start over from the original loadouts. */
+  /** Start over from the original loadouts. Shot ids keep counting, so late hits cannot carry over. */
   rematch() {
     const [a, b] = this.loadouts
     this.weapons = [new Weapon(a.mount, a.gun), new Weapon(b.mount, b.gun)]
     this.conditions = [new Condition(a.protection), new Condition(b.protection)]
-    this.pending = []
-    this.nextShot = 0
+    this.pending = null
     this.tick = 0
     this.result = null
   }
@@ -64,20 +77,22 @@ export class Duel {
   mobility(side: Side) { return this.conditions[side].mobility }
 
   fire(commands: Pair<GunnerCommand>, poses: Pair<Pose>): readonly Shot[] {
-    this.pending = []
-    if (this.result) return this.pending
+    if (this.result) return []
+    if (this.pending) throw new Error('fire() was called again before resolve()')
+    const shots: Shot[] = []
     for (const shooter of [0, 1] as const) {
       const ray = this.weapons[shooter].update(commands[shooter], poses[shooter])
-      if (ray) this.pending.push({ ...ray, id: this.nextShot++, shooter })
+      if (ray) shots.push({ ...ray, id: this.nextShot++, shooter })
     }
-    return this.pending
+    return this.pending = shots
   }
 
+  /** Does nothing without a preceding fire(), so a rematch between the two is safe. */
   resolve(hits: readonly Hit[], poses: Pair<Pose>): HitReport[] {
-    if (this.result) return []
+    if (!this.pending) return []
     const reports: HitReport[] = []
-    // Walk this tick's shots, not the hits: duplicate, stale and unknown reports
-    // fall away, and the order they arrived in cannot matter.
+    // Walk this tick's shots, not the hits. Repeated, stale and unknown reports fall
+    // away, and damage is applied in the same order however the hits arrive.
     for (const shot of this.pending) {
       const hit = hits.find(h => h.shot === shot.id)
       if (!hit) continue
@@ -86,19 +101,19 @@ export class Duel {
       const damage = this.loadouts[shot.shooter].gun.damage
       reports.push({ shot: shot.id, target, face, ...this.conditions[target].apply(face, damage) })
     }
-    this.pending = []
+    this.pending = null
     this.tick++
     this.result = this.judge()
     return reports
   }
 
   snapshot() {
-    return {
-      tick: this.tick, remaining: this.remaining, result: this.result,
-      cars: this.conditions.map((c, i) => ({
-        armor: { ...c.armor }, integrity: c.integrity, mobility: c.mobility, offset: this.weapons[i].offset,
-      })),
+    const car = (side: Side): CarState => {
+      const { armor, integrity, mobility } = this.conditions[side]
+      return { armor: { ...armor }, integrity, mobility, offset: this.weapons[side].offset }
     }
+    const cars: Pair<CarState> = [car(0), car(1)]
+    return { tick: this.tick, remaining: this.remaining, result: this.result, cars }
   }
 
   /** A knockout on the final tick still counts. */

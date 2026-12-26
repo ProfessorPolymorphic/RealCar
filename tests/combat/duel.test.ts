@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { crippledMobility, faceHit, placeholderProtection, type Protection } from '../../src/combat/damage.ts'
+import { Condition, crippledMobility, faceHit, placeholderProtection, type Protection } from '../../src/combat/damage.ts'
 import { Duel, type Hit, type Loadout, type Pair } from '../../src/combat/duel.ts'
 import type { Pose } from '../../src/combat/math.ts'
 import { fixedBracket, limitedPivot, placeholderGun, type GunnerCommand } from '../../src/combat/weapon.ts'
@@ -51,6 +51,9 @@ describe('armor faces', () => {
     const fromRight = vec(-0.9, -0.3, 0.1)
     expect(faceHit(level, vec(0, 1, 0), fromRight)).toBe('right')
     expect(faceHit(level, vec(0, 0, 0), fromRight)).toBe('right')
+    // The same shot meets the rear once the nose turns left.
+    expect(faceHit(yaw(degrees(90)), vec(0, 1, 0), fromRight)).toBe('rear')
+    expect(faceHit(yaw(degrees(90)), vec(0, 0, 0), fromRight)).toBe('rear')
   })
 })
 
@@ -77,12 +80,34 @@ describe('damage', () => {
     expect(duel.mobility(0)).toBe(1)
   })
 
+  it('stays mobile at exactly half integrity', () => {
+    const condition = new Condition(bare)
+    condition.apply('front', 50)
+    expect(condition.mobility).toBe(1)
+    condition.apply('front', 1)
+    expect(condition.mobility).toBe(crippledMobility)
+  })
+
+  it('reports only the damage a car had left to take', () => {
+    const condition = new Condition({ ...bare, integrity: 30 })
+    expect(condition.apply('front', 100)).toEqual({ absorbed: 0, dealt: 30 })
+    expect(condition.integrity).toBe(0)
+  })
+
   it('applies a shot once despite duplicate, repeated and unknown reports', () => {
     const duel = new Duel([car(bare), car(bare)], 60)
     const [hit] = castShots(duel.fire([shoot, wait], facing), facing)
     expect(duel.resolve([hit, hit, { ...hit, shot: 99 }], facing)).toHaveLength(1)
     expect(duel.resolve([hit], facing)).toHaveLength(0)
-    expect(duel.snapshot().cars[1].integrity).toBe(90)
+    expect(duel.snapshot()).toMatchObject({ tick: 1, cars: [{ integrity: 100 }, { integrity: 90 }] })
+  })
+
+  it('rejects a hit from an earlier tick while a new shot is pending', () => {
+    const duel = new Duel([car(bare), car(bare)], 60)
+    const stale = castShots(duel.fire([shoot, wait], facing), facing)
+    duel.resolve([], facing)
+    while (!duel.fire([shoot, wait], facing).length) duel.resolve([], facing)
+    expect(duel.resolve(stale, facing)).toHaveLength(0)
   })
 
   it('misses when a ramp points a fixed gun over the target', () => {
@@ -109,7 +134,7 @@ describe('match', () => {
     const duel = new Duel([car(bare, 100), car(bare, 100)], 60)
     const hits = castShots(duel.fire([shoot, shoot], facing), facing)
     expect(hits).toHaveLength(2)
-    duel.resolve(order(hits), facing)
+    expect(duel.resolve(order(hits), facing).map(r => r.target)).toEqual([1, 0])
     expect(duel.result).toEqual({ winner: null, reason: 'knockout' })
   })
 
@@ -141,7 +166,28 @@ describe('match', () => {
     const stale = castShots(duel.fire([shoot, wait], facing), facing)
     duel.rematch()
     expect(duel.resolve(stale, facing)).toHaveLength(0)
-    expect(duel.fire([shoot, wait], facing)[0].id).toBe(0)
+    expect(duel.snapshot()).toEqual(fresh)
+    expect(duel.fire([shoot, wait], facing)).toHaveLength(1)
+    expect(duel.resolve(stale, facing)).toHaveLength(0)
+  })
+
+  it('advances only on a complete fire and resolve', () => {
+    const duel = new Duel([car(bare), car(bare)], 1)
+    for (let i = 0; i < 60; i++) duel.resolve([], facing)
+    expect(duel.snapshot()).toMatchObject({ tick: 0, result: null })
+    duel.fire([shoot, wait], facing)
+    expect(() => duel.fire([shoot, wait], facing)).toThrow('before resolve')
+  })
+
+  it.each([0, -1, NaN, Infinity])('rejects a match length of %d seconds', seconds => {
+    expect(() => new Duel([car(bare), car(bare)], seconds)).toThrow(RangeError)
+  })
+
+  it.each([
+    ['a car that starts destroyed', { ...bare, integrity: 0 }],
+    ['negative armor', { ...bare, armor: { ...bare.armor, left: -1 } }],
+  ])('rejects %s', (_, protection) => {
+    expect(() => new Duel([car(bare), car(protection)], 60)).toThrow(RangeError)
   })
 })
 
@@ -161,10 +207,15 @@ describe('replay', () => {
   }
   const run = (duel: Duel) => {
     const log: unknown[] = []
+    let hits = 0
     for (let tick = 0; !duel.result; tick++) {
       const { poses, commands } = scenario(tick)
-      log.push(step(duel, commands, poses), duel.snapshot())
+      // Shot ids keep counting across a rematch, so compare everything else.
+      const reports = step(duel, commands, poses).map(({ shot: _, ...report }) => report)
+      hits += reports.length
+      log.push(reports, duel.snapshot())
     }
+    expect(hits).toBeGreaterThan(10)
     return log
   }
 
@@ -172,7 +223,6 @@ describe('replay', () => {
     const loadout: Loadout = { ...car(placeholderProtection), mount: limitedPivot(mount.position) }
     const first = new Duel([loadout, loadout], 60)
     const log = run(first)
-    expect(log.flat().length).toBeGreaterThan(log.length / 2)
     expect(first.result).toMatchObject({ reason: 'knockout' })
     expect(run(new Duel([loadout, loadout], 60))).toEqual(log)
     first.rematch()

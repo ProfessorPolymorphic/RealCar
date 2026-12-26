@@ -7,6 +7,8 @@ export const level: Quat = { x: 0, y: 0, z: 0, w: 1 }
 export const yaw = (a: number): Quat => ({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) })
 /** Positive lifts the nose. */
 export const pitch = (a: number): Quat => ({ x: Math.sin(a / 2), y: 0, z: 0, w: Math.cos(a / 2) })
+/** Positive drops the left side. */
+export const roll = (a: number): Quat => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) })
 export const at = (x: number, y: number, z: number, rotation = level): Pose => ({ position: vec(x, y, z), rotation })
 export const degrees = (d: number) => d * Math.PI / 180
 

@@ -1,4 +1,4 @@
-import { add, clamp, dt, scale, toBody, toWorld, type Pose, type Vec3 } from './math.ts'
+import { add, check, clamp, dt, scale, toBody, toWorld, type Pose, type Vec3 } from './math.ts'
 
 /** Where a gun can point. An arc of zero is a fixed bracket. */
 export interface Mount {
@@ -6,7 +6,7 @@ export interface Mount {
   readonly position: Vec3
   /** Installed bearing. 0 is straight ahead and positive is to the right. */
   readonly heading: number
-  /** Total horizontal travel, centered on the heading. Keep below a half turn. */
+  /** Total horizontal travel, centered on the heading. Must be below a half turn. */
   readonly arc: number
   /** Traverse speed in rad/s. */
   readonly traverse: number
@@ -15,7 +15,7 @@ export interface Mount {
 export interface Gun {
   /** Damage points per hit. */
   readonly damage: number
-  /** Rounds per second. */
+  /** Rounds per second, at most one per tick. */
   readonly rate: number
   /** Pivot to muzzle, in meters. */
   readonly barrel: number
@@ -47,6 +47,13 @@ export class Weapon {
   private cooldown = 1
 
   constructor(mount: Mount, gun: Gun) {
+    const { position: { x, y, z }, heading, arc, traverse } = mount
+    check([x, y, z, heading].every(Number.isFinite), 'mount position and heading must be finite')
+    check(arc >= 0 && arc < Math.PI, 'mount arc must be from zero to below a half turn')
+    check(traverse >= 0 && Number.isFinite(traverse), 'traverse speed must be zero or more')
+    check(gun.rate > 0 && gun.rate * dt <= 1, 'fire rate must be above zero and at most one round per tick')
+    check(gun.damage >= 0 && Number.isFinite(gun.damage), 'gun damage must be zero or more')
+    check(gun.barrel >= 0 && Number.isFinite(gun.barrel), 'barrel length must be zero or more')
     this.mount = mount
     this.gun = gun
   }

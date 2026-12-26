@@ -10,6 +10,11 @@ export const add = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x + b.x, y: a.y + b.y, z:
 export const scale = (v: Vec3, s: number): Vec3 => ({ x: v.x * s, y: v.y * s, z: v.z * s })
 export const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
 
+/** Reject a bad setup before the match starts, where the cause is still obvious. */
+export function check(ok: boolean, rule: string) {
+  if (!ok) throw new RangeError(`Invalid duel setup: ${rule}`)
+}
+
 const cross = (a: Vec3, b: Vec3): Vec3 => ({
   x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x,
 })

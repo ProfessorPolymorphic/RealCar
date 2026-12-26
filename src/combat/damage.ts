@@ -1,4 +1,4 @@
-import { toBody, type Quat, type Vec3 } from './math.ts'
+import { check, toBody, type Quat, type Vec3 } from './math.ts'
 
 export type Face = 'front' | 'rear' | 'left' | 'right'
 
@@ -37,8 +37,11 @@ export class Condition {
   private readonly full: number
 
   constructor(protection: Protection) {
-    this.armor = { ...protection.armor }
-    this.integrity = this.full = protection.integrity
+    const { armor, integrity } = protection
+    check(Object.values(armor).every(a => a >= 0 && Number.isFinite(a)), 'armor must be zero or more')
+    check(integrity > 0 && Number.isFinite(integrity), 'integrity must be above zero')
+    this.armor = { ...armor }
+    this.integrity = this.full = integrity
   }
 
   get destroyed() { return this.integrity <= 0 }
