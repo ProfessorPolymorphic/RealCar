@@ -6,6 +6,7 @@
 - Added four [ballast setups and measured trials](docs/design/proving-grounds.md#first-measurements), live suspension telemetry, headless replay checks and [graphics benchmarks](docs/design/performance-targets.md).
 - Filtered resting trigger noise, corrected orbit direction and brake feedback, and kept held driving keys active on manual reset.
 - Replaced the stock tire forces after [load-transfer and braking tests](docs/systems/vehicle-physics.md#stock-wheel-evaluation). Retained Rapier suspension and updated the ballast measurements.
+- Added headless [duel rules](docs/systems/weapons-and-targeting.md#current-implementation) for v0.2 and connected them to two simulated cars. They are not playable yet.
 - Recorded the toolchain, offline build and checks in the [README](README.md).
 
 ## Design review

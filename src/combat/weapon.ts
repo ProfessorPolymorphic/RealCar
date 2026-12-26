@@ -1,4 +1,5 @@
-import { add, check, clamp, dt, scale, toBody, toWorld, type Pose, type Vec3 } from './math.ts'
+import { dt } from '../sim/spec.ts'
+import { add, check, clamp, scale, toBody, toWorld, type Pose, type Vec3 } from './math.ts'
 
 /** Where a gun can point. An arc of zero is a fixed bracket. */
 export interface Mount {

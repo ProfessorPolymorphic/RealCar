@@ -20,7 +20,8 @@ export class Drive {
   private shiftTime = 0
   private stopped = 0
 
-  update(cmd: DriverCommand, speed: number) {
+  /** @param power Share of engine torque still available, from 0 for a wreck to 1. */
+  update(cmd: DriverCommand, speed: number, power = 1) {
     const throttle = limit(cmd.throttle)
     const brake = limit(cmd.brake)
     if (throttle < 0.05 && brake >= 0.05 && Math.abs(speed) < 0.25) this.stopped += dt
@@ -38,7 +39,7 @@ export class Drive {
     const reverse = this.gear < 0
     const ratio = reverse ? -2.8 : ratios[this.gear - 1]
     this.rpm = rpmAt(speed, Math.abs(ratio))
-    const gas = reverse ? brake : throttle
+    const gas = (reverse ? brake : throttle) * power
     const pedal = reverse ? throttle : brake
     const curve = 475 - 0.000017 * (this.rpm - 3950) ** 2
     this.torque = this.shiftTime || pedal >= 0.05 || this.rpm > 6600 || (reverse && speed < -12) ? 0 : curve * gas

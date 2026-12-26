@@ -1,5 +1,6 @@
+import { dt } from '../sim/spec.ts'
 import { Condition, faceHit, type Face, type Protection } from './damage.ts'
-import { check, dt, type Pose, type Vec3 } from './math.ts'
+import { check, type Pose, type Vec3 } from './math.ts'
 import { Weapon, type Gun, type GunnerCommand, type Mount, type Ray } from './weapon.ts'
 
 export type Side = 0 | 1
