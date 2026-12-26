@@ -75,6 +75,7 @@ export class Duel {
   }
 
   get remaining() { return (this.limit - this.tick) * dt }
+  mount(side: Side) { return this.loadouts[side].mount }
   mobility(side: Side) { return this.conditions[side].mobility }
 
   fire(commands: Pair<GunnerCommand>, poses: Pair<Pose>): readonly Shot[] {

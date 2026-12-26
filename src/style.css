@@ -473,3 +473,298 @@ p {
     z-index: 2;
   }
 }
+
+nav .duel-link {
+  color: var(--ink);
+  background: var(--yellow);
+}
+nav .duel-link:hover {
+  background: #ffe367;
+}
+.duel-link kbd {
+  border-color: #151b2288;
+}
+body:has(main.fighting) canvas {
+  cursor: default;
+}
+main:not(.fighting) .combat-only,
+.fighting .practice-only,
+.fighting :is(#setup, #hints),
+.selecting :is(header, #dial),
+.fighting .mode {
+  display: none;
+}
+.selecting {
+  background: linear-gradient(90deg, #0c1119fc, #0c121ae8 min(35%, 430px), #11182200 54%);
+}
+#briefing {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 5vw;
+  width: min(356px, 40vw);
+  max-height: 96vh;
+  overflow-y: auto;
+  pointer-events: auto;
+  padding: 5px;
+}
+#briefing h1,
+#finish h1 {
+  font-size: clamp(41px, 4.6vw, 60px);
+  letter-spacing: -0.02em;
+  margin: 7px 0;
+}
+#briefing h1 span,
+#briefing .label,
+#finish .label {
+  color: var(--yellow);
+}
+#briefing h2 {
+  margin: 21px 0 9px;
+  font-size: 21px;
+}
+#briefing h2 small {
+  font:
+    700 11px 'Barlow',
+    sans-serif;
+  color: #ccd2d9;
+  letter-spacing: 0.1em;
+  margin-left: 7px;
+}
+#briefing p,
+#finish p {
+  text-transform: none;
+  font-size: 15px;
+  margin: 9px 0;
+}
+.choices,
+.specs {
+  display: flex;
+  gap: 9px;
+}
+.choices button {
+  flex: 1;
+  position: relative;
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  padding: 12px;
+  background: #202832ea;
+  border: 1px solid #ffffff38;
+  border-radius: 4px;
+  font: var(--display);
+  font-size: 25px;
+  gap: 4px;
+}
+.choices button[aria-pressed='true'] {
+  border-color: var(--yellow);
+  box-shadow: inset 3px 0 var(--yellow);
+  color: var(--yellow);
+}
+.choices small {
+  text-transform: none;
+  font:
+    600 14px 'Barlow',
+    sans-serif;
+  color: #e1e7ed;
+}
+.specs,
+#summary {
+  letter-spacing: 0.04em;
+  font-size: 13px;
+  margin-top: 10px;
+  justify-content: space-between;
+}
+.leave {
+  font-size: 13px;
+  margin: 14px auto 0;
+  color: #e0e3ea;
+  letter-spacing: 0.06em;
+}
+#score,
+#fire-hints {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+#score {
+  top: var(--pad);
+  align-items: flex-start;
+  gap: 3px;
+}
+.team,
+#timer,
+#armor,
+#fire-hints {
+  background: #10161eef;
+  border-radius: 4px;
+}
+.team {
+  width: clamp(140px, 13vw, 210px);
+  padding: 9px 12px 11px;
+  position: relative;
+}
+.health {
+  height: 6px;
+  margin-top: 6px;
+  background: #ffffff35;
+  transform: skew(-15deg);
+}
+.health div {
+  height: 100%;
+  background: var(--yellow);
+}
+.enemy .health div {
+  background: #ff5c42;
+  margin-left: auto;
+}
+.team > span:not(:empty) {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  width: 100%;
+  padding: 6px 2px;
+  color: var(--yellow);
+  background: #10161ee6;
+  font-size: 11px;
+  text-align: center;
+  border-radius: 3px;
+}
+.team #received {
+  color: #ffa18a;
+}
+#timer {
+  font: var(--display);
+  font-size: 33px;
+  padding: 9px 15px;
+}
+#armor {
+  position: absolute;
+  bottom: var(--pad);
+  left: var(--pad);
+  width: 211px;
+  padding: 13px 16px;
+  border-top: 3px solid var(--yellow);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+.plates {
+  display: grid;
+  grid-template-columns: 1fr 48px 1fr;
+  text-align: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+}
+.plates svg {
+  height: 60px;
+  width: 100%;
+  stroke: none;
+}
+.plates span {
+  font-weight: 700;
+  padding: 4px 0;
+  background: #ffffff15;
+  border-radius: 2px;
+}
+#plate-front,
+#plate-rear {
+  grid-column: 1/-1;
+  justify-self: center;
+  min-width: 85px;
+}
+.plates .breached,
+#power.damaged {
+  color: #ff937d;
+}
+.plates .hit {
+  background: #bf3720;
+  color: white;
+}
+#fire-hints {
+  bottom: var(--pad);
+  padding: 10px 15px;
+}
+#aim {
+  color: var(--yellow);
+  margin-right: 10px;
+}
+#finish {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #0a111c88;
+  pointer-events: auto;
+}
+#finish .panel {
+  position: static;
+  width: min(355px, 95vw);
+  background: #101620f7;
+  padding: 24px;
+  text-align: center;
+  text-transform: uppercase;
+}
+#summary {
+  border-block: 1px solid #ffffff30;
+  padding: 12px 0;
+}
+@media (min-width: 1101px) {
+  .fighting .duel-link {
+    position: absolute;
+    left: clamp(169px, 14vw, 222px);
+  }
+}
+@media (max-width: 1100px) {
+  .fighting #score {
+    top: calc(var(--pad) + 48px);
+  }
+}
+@media (max-width: 850px), (max-height: 610px) {
+  #armor {
+    scale: 0.8;
+    transform-origin: bottom left;
+  }
+  #fire-hints {
+    transform: translateX(-50%) scale(0.8);
+    transform-origin: bottom center;
+  }
+  #briefing {
+    left: 2vw;
+    width: min(360px, 94vw);
+  }
+  .selecting {
+    background: linear-gradient(90deg, #0d131bf7 36%, transparent);
+  }
+}
+@media (max-width: 725px) {
+  #fire-hints {
+    display: none;
+  }
+  #score {
+    transform: translateX(-50%) scale(0.83);
+    transform-origin: top center;
+  }
+}
+@media (max-width: 590px) {
+  #destination {
+    font-size: 11px;
+    margin-left: 5px;
+  }
+  .selecting {
+    background: #0d131bc4;
+  }
+  .fighting .brand {
+    display: none;
+  }
+  #armor {
+    scale: 0.68;
+  }
+}

@@ -1,12 +1,18 @@
 # RealCar changelog
 
+## Unreleased — The First Duel
+
+- Added a [solo duel](README.md#first-duel) against a pursuing driver in an enclosed yard. Pick the Bruiser or Flanker and compare a fixed machine gun with a limited pivot.
+- Connected the [duel rules](docs/systems/weapons-and-targeting.md#current-implementation) to two simulated cars. Added tracers, hit feedback, armor and torque readouts, a timer, results and immediate rematches.
+- Fixed sustained pivot aim, mouse capture on pause and restart, and fixed-gun pursuit against nearby targets off the firing line. Added a pause before leaving a live duel and gamepad access to setup from pause and results.
+- Added [repeatable yard tests](tests/combat/yard.test.ts) and offline Chrome coverage using keyboard, mouse and synthetic gamepad input.
+
 ## Unreleased — The Proving Grounds
 
 - Added a standalone desktop browser build with a rear-drive coupe, a marked course, standard gamepad and keyboard/mouse input, chase and orbit cameras, reset and pause.
 - Added four [ballast setups and measured trials](docs/design/proving-grounds.md#first-measurements), live suspension telemetry, headless replay checks and [graphics benchmarks](docs/design/performance-targets.md).
 - Filtered resting trigger noise, corrected orbit direction and brake feedback, and kept held driving keys active on manual reset.
 - Replaced the stock tire forces after [load-transfer and braking tests](docs/systems/vehicle-physics.md#stock-wheel-evaluation). Retained Rapier suspension and updated the ballast measurements.
-- Added headless [duel rules](docs/systems/weapons-and-targeting.md#current-implementation) for v0.2 and connected them to two simulated cars. They are not playable yet.
 - Recorded the toolchain, offline build and checks in the [README](README.md).
 
 ## Design review

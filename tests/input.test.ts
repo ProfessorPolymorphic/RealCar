@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { chaseOffset } from '../src/view/scene.ts'
+import { resultMessage } from '../src/duel-screen.ts'
 import { readPad } from '../src/input.ts'
 import { Drive, idle } from '../src/sim/drive.ts'
 
@@ -51,4 +52,17 @@ test('a positive look pans right and down relative to the car', () => {
     expect(right.x * Math.cos(heading) - right.z * Math.sin(heading)).toBeLessThan(0)
     expect(down.y).toBeGreaterThan(eye.y)
   }
+})
+
+test('the result screen distinguishes a time draw from a double knockout', () => {
+  expect(resultMessage({ winner: null, reason: 'time' }, 'Bruiser')).toEqual({
+    verdict: 'Draw',
+    outcome: 'Time expired',
+    reason: 'Both cars survived the time limit.',
+  })
+  expect(resultMessage({ winner: null, reason: 'knockout' }, 'Flanker', 'front')).toEqual({
+    verdict: 'Draw',
+    outcome: 'Double knockout',
+    reason: 'Both cars were knocked out on the same tick.',
+  })
 })

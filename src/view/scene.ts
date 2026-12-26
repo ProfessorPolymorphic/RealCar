@@ -1,6 +1,10 @@
 import * as T from 'three'
 import type { Pose } from '../sim/world.ts'
 import { Coupe } from './coupe.ts'
+import { depot, hardware, Trace } from './yard.ts'
+import type { Impact } from '../combat/match.ts'
+import type { Pair, CarState } from '../combat/duel.ts'
+import type { Build } from '../combat/yard.ts'
 import { course } from './course.ts'
 
 // Positive look input aims right and down. The orbiting eye moves left and up.
@@ -16,7 +20,10 @@ export class View {
   private camera = new T.PerspectiveCamera(54, 1, 0.05, 1700)
   private renderer: T.WebGLRenderer
   readonly coupe: Coupe
+  private course: T.Group
+  private arena?: ReturnType<View['makeArena']>
   orbit = false
+  private pivotLimit = 0
   private yaw = 0
   private pitch = 0
   private delay = 0
@@ -40,8 +47,91 @@ export class View {
     Object.assign(this.sun.shadow.camera, { left: -28, right: 28, bottom: -28, top: 28, near: 1, far: 150 })
     this.sun.shadow.normalBias = 0.014
     this.sun.shadow.bias = -0.00012
-    course(this.scene)
+    this.course = course(this.scene)
     this.coupe = new Coupe(this.scene)
+  }
+
+  private makeArena() {
+    const group = depot()
+    this.scene.add(group)
+    const rival = new Coupe(group, true)
+    const rigs = [hardware(this.coupe.root), hardware(rival.root)]
+    const traces = [new Trace(group), new Trace(group)]
+    return { group, rival, rigs, traces }
+  }
+
+  enterYard(player: Build, pivotLimit: number) {
+    this.pivotLimit = pivotLimit
+    this.arena ??= this.makeArena()
+    const { group, rigs, traces } = this.arena
+    group.visible = rigs[0].rig.visible = true
+    rigs[0].plate.visible = player === 'Bruiser'
+    rigs[1].plate.visible = !rigs[0].plate.visible
+    traces.forEach((t) => t.clear())
+    this.course.visible = false
+    this.coupe.configure('A')
+    this.center(true)
+  }
+
+  leaveYard() {
+    this.pivotLimit = 0
+    this.course.visible = true
+    if (this.arena) this.arena.group.visible = this.arena.rigs[0].rig.visible = false
+    this.camera.clearViewOffset()
+  }
+
+  get look() {
+    return this.yaw
+  }
+
+  impact(impact: Impact) {
+    this.arena!.traces[impact.shot.shooter].fire(impact)
+  }
+
+  duel(
+    a: Pair<Pose>,
+    b: Pair<Pose>,
+    state: Pair<CarState>,
+    brakes: Pair<boolean>,
+    alpha: number,
+    elapsed: number,
+    dx: number,
+    dy: number,
+    preview: boolean,
+    finished: boolean,
+  ) {
+    const { rival, rigs, traces } = this.arena!
+    const cars = [this.coupe, rival]
+    cars.forEach((car, i) => {
+      car.update(a[i], b[i], alpha, brakes[i])
+      rigs[i].barrel.rotation.y = -state[i].offset
+      if (finished) traces[i].clear()
+      else traces[i].update(elapsed)
+    })
+    if (!preview) {
+      if (this.camera.view?.enabled) this.camera.clearViewOffset()
+      if (finished) this.draw([this.coupe])
+      else this.draw([this.coupe], elapsed, dx, dy)
+      return
+    }
+    const pos = this.coupe.root.position
+    this.camera.position
+      .set(-3.6, 1.53, -4.7)
+      .multiplyScalar(Math.max(1, 1.58 / this.camera.aspect))
+      .add(pos)
+    this.camera.lookAt(pos)
+    this.camera.setViewOffset(
+      innerWidth,
+      innerHeight,
+      -Math.min(innerWidth * 0.24, 236),
+      0,
+      innerWidth,
+      innerHeight,
+    )
+    this.sun.target.position.copy(pos)
+    this.sun.position.copy(pos).add(new T.Vector3(34, 44, -26))
+    this.renderer.setViewport(0, 0, innerWidth, innerHeight)
+    this.renderer.render(this.scene, this.camera)
   }
 
   center(reset = false) {
@@ -82,22 +172,27 @@ export class View {
     this.heading += Math.atan2(Math.sin(error), Math.cos(error)) * (1 - Math.exp(-elapsed * 7))
     if (dx || dy) {
       this.yaw += dx
+      // Chase holds the requested gun bearing at its stops. Orbit still allows a full look around.
+      if (this.pivotLimit && !this.orbit)
+        this.yaw = T.MathUtils.clamp(this.yaw, -this.pivotLimit, this.pivotLimit)
       this.pitch = T.MathUtils.clamp(this.pitch + dy, -0.23, 0.77)
       this.delay = 2
     } else if (!this.orbit) {
       this.delay -= elapsed
       if (this.delay < 0) {
-        this.yaw = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw)) * Math.exp(-5 * elapsed)
+        if (!this.pivotLimit)
+          this.yaw = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw)) * Math.exp(-5 * elapsed)
         this.pitch *= Math.exp(-5 * elapsed)
       }
     }
-    const reach = 7.14 * Math.max(1, 1.24 / this.camera.aspect)
+    const combat = !this.course.visible
+    const reach = (combat ? 8.45 : 7.14) * Math.max(1, 1.24 / this.camera.aspect)
     this.camera.position
-      .copy(chaseOffset(this.heading, this.yaw, this.pitch))
+      .copy(chaseOffset(this.heading, this.yaw, this.pitch + (combat ? 0.165 : 0)))
       .multiplyScalar(reach)
       .add(pos)
-    this.camera.position.y = Math.max(0.69, this.camera.position.y)
-    this.camera.lookAt(pos.x, pos.y + 0.93, pos.z)
+    this.camera.position.y = Math.max(combat ? 2.25 : 0.69, this.camera.position.y)
+    this.camera.lookAt(pos.x, pos.y + (combat ? 1.36 : 0.93), pos.z)
     this.sun.target.position.copy(pos)
     this.sun.position.copy(pos).add(new T.Vector3(34, 44, -26))
   }

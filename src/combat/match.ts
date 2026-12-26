@@ -1,6 +1,7 @@
 import R from '@dimforge/rapier3d-compat'
-import type { DriverCommand } from '../sim/drive.ts'
-import { Grounds, type Pose } from '../sim/world.ts'
+import { idle, type DriverCommand } from '../sim/drive.ts'
+import type { Setup } from '../sim/spec.ts'
+import { Grounds, type Pose, type Layout } from '../sim/world.ts'
 import { Duel, type Hit, type HitReport, type Loadout, type Pair, type Shot } from './duel.ts'
 import { add, check, scale, type Vec3 } from './math.ts'
 import type { GunnerCommand } from './weapon.ts'
@@ -53,13 +54,19 @@ export function castShot(grounds: Grounds, shot: Shot): { impact: Impact; hit: H
   }
 }
 
+export interface Arena extends Layout {
+  readonly setups: Pair<Setup>
+}
+
 /** A duel between two cars in the physics world. Call free() when finished with it. */
 export class Match {
   readonly duel: Duel
   private readonly starts: Pair<Start>
   private world: Grounds
+  private readonly arena?: Arena
 
-  constructor(loadouts: Pair<Loadout>, starts: Pair<Start>, seconds: number) {
+  constructor(loadouts: Pair<Loadout>, starts: Pair<Start>, seconds: number, arena?: Arena) {
+    this.arena = arena
     this.duel = new Duel(loadouts, seconds)
     const placed = starts.every(({ x, z, heading }) => [x, z, heading].every(Number.isFinite))
     check(placed, 'start position and heading must be finite')
@@ -100,12 +107,14 @@ export class Match {
   }
 
   private spawn() {
-    const grounds = new Grounds('A', 2)
+    const grounds = this.arena ? new Grounds(this.arena) : new Grounds('A', 2)
     this.starts.forEach(({ x, z, heading }, i) => {
       const { body } = grounds.cars[i]
       body.setTranslation({ x, y: body.translation().y, z }, true)
       body.setRotation({ x: 0, y: Math.sin(heading / 2), z: 0, w: Math.cos(heading / 2) }, true)
     })
+    // Settle the displayed cars before the match clock starts, including on rematch.
+    if (this.arena) for (let i = 0; i < 90; i++) grounds.step([idle, idle])
     return grounds
   }
 }

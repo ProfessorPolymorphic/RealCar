@@ -3,7 +3,7 @@ import { axle, mount, radius, rest, setups, wheels, type Setup } from '../sim/sp
 import type { Pose } from '../sim/world.ts'
 import { batch, box, mesh, paint, quad, rod, sign, texture, type XYZ } from './shapes.ts'
 
-const gold = paint(0xffb000, 0.15, 0.31)
+const yellow = paint(0xffb000, 0.15, 0.31)
 const graphite = paint(0x191e23, 0.32, 0.42)
 const black = paint(0x090b0e)
 const glass = paint(0x162734, 0.56, 0.19)
@@ -40,14 +40,15 @@ function wheel() {
   return g
 }
 
-function body(red: T.MeshStandardMaterial) {
+function body(red: T.MeshStandardMaterial, rival: boolean) {
+  const finish = rival ? paint(0xe92918, 0.18, 0.31) : yellow
   const g = new T.Group()
-  const number = sign('27', 'transparent', '#fff8e4', 122)
+  const number = sign(rival ? '84' : '27', 'transparent', '#fff8e4', 122)
   box(g, black, 1.59, 0.4, 4.37, 0, -0.046, 0)
-  box(g, gold, 1.92, 0.13, 4.46, 0, 0.194, 0)
-  box(g, gold, 1.94, 0.39, 1.82, 0, -0.055, 0)
+  box(g, finish, 1.92, 0.13, 4.46, 0, 0.194, 0)
+  box(g, finish, 1.94, 0.39, 1.82, 0, -0.055, 0)
   for (const s of [-1, 1]) {
-    box(g, gold, 1.92, 0.33, 0.43, 0, -0.03, s * 2.014)
+    box(g, finish, 1.92, 0.33, 0.43, 0, -0.03, s * 2.014)
     box(g, graphite, 0.1, 0.11, 1.85, s * 0.93, -0.242, 0)
     for (const z of [-axle, axle]) {
       for (let j = 0; j < 14; j++) {
@@ -57,7 +58,7 @@ function body(red: T.MeshStandardMaterial) {
         const top = 0.41 - Math.sqrt(1 - ((j + 0.5) / 7 - 1) ** 2) * 0.41
         box(
           g,
-          gold,
+          finish,
           0.178,
           top + 0.06,
           0.91 / 14,
@@ -85,7 +86,7 @@ function body(red: T.MeshStandardMaterial) {
       }
     box(g, chrome, 0.054, 0.032, 0.205, s * 0.984, 0.255, 0.56)
     box(g, graphite, 0.16, 0.037, 0.05, s * 0.97, 0.384, -0.62)
-    box(g, gold, 0.19, 0.104, 0.135, s * 1.08, 0.427, -0.62)
+    box(g, finish, 0.19, 0.104, 0.135, s * 1.08, 0.427, -0.62)
     box(g, iron, 0.157, 0.08, 0.01, s * 1.08, 0.428, -0.55)
   }
 
@@ -108,7 +109,7 @@ function body(red: T.MeshStandardMaterial) {
     for (let j = 0; j < 7; j++) {
       quad(
         g,
-        window ? glass : j % 2 === 1 ? graphite : gold,
+        window ? glass : j % 2 === 1 ? graphite : finish,
         [spans[j], y, z],
         [end[j], Y, Z],
         [end[j + 1], Y, Z],
@@ -118,16 +119,16 @@ function body(red: T.MeshStandardMaterial) {
     for (const s of [-1, 1]) {
       const a: XYZ = [s * w, y, z],
         b: XYZ = [s * W, Y, Z]
-      const side = i >= 3 && i <= 5 ? glass : gold
+      const side = i >= 3 && i <= 5 ? glass : finish
       side.side = T.DoubleSide
       quad(g, side, [s * 0.955, 0.27, z], [s * 0.955, 0.27, Z], b, a)
-      rod(g, gold, window ? 0.046 : 0.021, a, b)
+      rod(g, finish, window ? 0.046 : 0.021, a, b)
     }
   }
   for (const s of [-1, 1]) {
-    rod(g, gold, 0.03, [s * 0.948, 0.318, -0.97], [s * 0.948, 0.318, 1.55])
+    rod(g, finish, 0.03, [s * 0.948, 0.318, -0.97], [s * 0.948, 0.318, 1.55])
     rod(g, graphite, 0.048, [s * 0.716, 0.785, 0.45], [s * 0.94, 0.313, 0.54])
-    rod(g, gold, 0.077, [s * 0.725, 0.74, 0.674], [s * 0.914, 0.344, 1.04])
+    rod(g, finish, 0.077, [s * 0.725, 0.74, 0.674], [s * 0.914, 0.344, 1.04])
     for (let j = 0; j < 4; j++) {
       const y = 0.421 + j * 0.059
       box(g, graphite, 0.03, 0.072, 0.263 - j * 0.04, s * (0.9 - j * 0.03), y, 1.123 - j * 0.077).rotation.z =
@@ -142,7 +143,7 @@ function body(red: T.MeshStandardMaterial) {
     box(g, graphite, 0.052, 0.15, 0.216, s * 0.582, 0.403, 2.089)
   }
   box(g, graphite, 1.985, 0.05, 0.215, 0, 0.484, 2.152).rotation.x = -0.117
-  box(g, gold, 1.974, 0.02, 0.046, 0, 0.508, 2.233)
+  box(g, finish, 1.974, 0.02, 0.046, 0, 0.508, 2.233)
 
   // Recessed rear fascia, brake lights, bumper and twin exhausts.
   for (const s of [-1, 1]) {
@@ -165,7 +166,7 @@ function body(red: T.MeshStandardMaterial) {
     box(g, graphite, 0.076, 0.222, 0.144, s * 0.426, -0.087, 2.27)
   }
   for (let i = 0; i < 5; i++) box(g, iron, 1.122, 0.013, 0.016, 0, 0.011 + i * 0.049, -2.278)
-  mesh(g, sign('RC • 027', '#f3e6c1', '#171822', 108), new T.PlaneGeometry(0.48, 0.146), 0, 0.089, 2.276)
+  mesh(g, sign(rival ? 'RC • 084' : 'RC • 027', '#f3e6c1', '#171822', 108), new T.PlaneGeometry(0.48, 0.146), 0, 0.089, 2.276)
   batch(g)
   return g
 }
@@ -176,7 +177,7 @@ export class Coupe {
     emissive: 0xff1804,
     emissiveIntensity: 0.65,
   })
-  readonly root = body(this.lamps)
+  readonly root: T.Group
   private readonly tires = wheels.map(() => wheel())
   private readonly ballast = new T.Group()
   private readonly shade = new T.Mesh(
@@ -194,10 +195,11 @@ export class Coupe {
     }),
   )
 
-  constructor(scene: T.Scene) {
+  constructor(scene: T.Object3D, rival = false) {
+    this.root = body(this.lamps, rival)
     this.root.add(...this.tires, this.ballast)
     box(this.ballast, iron, 1.04, 0.16, 0.56, 0, 0, 0)
-    for (const s of [-1, 1]) box(this.ballast, gold, 0.065, 0.17, 0.58, s * 0.347, 0, 0)
+    for (const s of [-1, 1]) box(this.ballast, yellow, 0.065, 0.17, 0.58, s * 0.347, 0, 0)
     for (const side of [-1, 1]) {
       rod(this.ballast, iron, 0.034, [side * 0.42, -0.08, -0.2], [side * 0.6, -0.34, -0.28])
       rod(this.ballast, iron, 0.034, [side * 0.42, -0.08, 0.2], [side * 0.6, -0.58, 0.33])

@@ -14,6 +14,8 @@ Build a desktop browser driving test with TypeScript, Vite, Three.js and Rapier.
 
 Try two presets in a small yard with one fixed gun, a limited-arc alternative, directional armor, simple damage and one pursuing AI. Add two-player split-screen, a match clock, a result and immediate rematch.
 
+**Progress** — The [solo duel](../README.md#first-duel) is playable offline. Two-player split-screen, tuning and playtesting remain before the garage.
+
 **Check** — use the [duel playtest](game-design.md). Look for different tactics, understood losses and voluntary rematches. Address camera confusion and helpless endgames here.
 
 ## v0.3 — The Engineering Garage
