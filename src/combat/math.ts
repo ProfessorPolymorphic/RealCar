@@ -4,8 +4,6 @@ export interface Vec3 { readonly x: number; readonly y: number; readonly z: numb
 export interface Quat extends Vec3 { readonly w: number }
 export interface Pose { readonly position: Vec3; readonly rotation: Quat }
 
-export const dt = 1 / 60
-
 export const add = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z })
 export const scale = (v: Vec3, s: number): Vec3 => ({ x: v.x * s, y: v.y * s, z: v.z * s })
 export const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))

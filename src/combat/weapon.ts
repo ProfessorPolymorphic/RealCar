@@ -1,4 +1,5 @@
-import { add, check, clamp, dt, scale, toBody, toWorld, type Pose, type Vec3 } from './math.ts'
+import { dt } from '../sim/spec.ts'
+import { add, check, clamp, scale, toBody, toWorld, type Pose, type Vec3 } from './math.ts'
 
 /** Where a gun can point. An arc of zero is a fixed bracket. */
 export interface Mount {
@@ -28,7 +29,12 @@ export interface GunnerCommand {
 }
 
 /** World-space ray leaving the muzzle. The direction has unit length. */
-export interface Ray { readonly origin: Vec3; readonly direction: Vec3 }
+export interface Ray {
+  readonly origin: Vec3
+  readonly direction: Vec3
+  /** Distance back to the pivot. Anything along the barrel is in the way too. */
+  readonly barrel: number
+}
 
 // Untuned placeholders. Playtest before treating any of these as balance.
 export const placeholderGun: Gun = { damage: 10, rate: 8, barrel: 0.9 }
@@ -76,7 +82,11 @@ export class Weapon {
     const bearing = this.mount.heading + this.offset
     const barrel = { x: Math.sin(bearing), y: 0, z: -Math.cos(bearing) }
     const tip = add(this.mount.position, scale(barrel, this.gun.barrel))
-    return { origin: add(pose.position, toWorld(pose.rotation, tip)), direction: toWorld(pose.rotation, barrel) }
+    return {
+      origin: add(pose.position, toWorld(pose.rotation, tip)),
+      direction: toWorld(pose.rotation, barrel),
+      barrel: this.gun.barrel,
+    }
   }
 
   private traverse({ x, z }: Vec3) {

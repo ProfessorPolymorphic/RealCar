@@ -58,9 +58,9 @@ export class Car {
     return -2 * (x * z + w * y) * v.x - 2 * (y * z - w * x) * v.y - (1 - 2 * (x * x + y * y)) * v.z
   }
 
-  apply(command: DriverCommand) {
+  apply(command: DriverCommand, power?: number) {
     const speed = this.speed
-    const demand = this.drive.update(command, speed)
+    const demand = this.drive.update(command, speed, power)
     const c = this.controller
     for (let i = 0; i < 2; i++) c.setWheelSteering(i, -this.drive.angle)
     const v = this.body.linvel()
@@ -115,8 +115,9 @@ export class Grounds {
     )
   }
 
-  step(commands: readonly DriverCommand[]) {
-    for (const [i, car] of this.cars.entries()) car.apply(commands[i])
+  /** Advance one tick. Power is the share of engine torque each car has left, full by default. */
+  step(commands: readonly DriverCommand[], power: readonly number[] = []) {
+    for (const [i, car] of this.cars.entries()) car.apply(commands[i], power[i])
     this.world.step()
     this.tick++
   }
