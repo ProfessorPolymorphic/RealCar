@@ -1,13 +1,13 @@
 # Design decisions
 
-These are agreed directions. Implementation and measurements are pending. Numerical examples and default mappings can change with testing.
+These are agreed directions. The [first driving build](design/proving-grounds.md#first-measurements) tests the handling and offline decisions. Numerical examples and default mappings can change with testing.
 
 | # | Decision | Consequence |
 | --- | --- | --- |
 | 1 | [Gamepad and keyboard/mouse from day one](systems/controls-and-cameras.md) | Preserve analog input and independent local players. Test two views before four. |
 | 2 | [Physical weapon mounts](systems/weapons-and-targeting.md) | Fixed guns stay fixed. Reticles and assisted targeting require purchased gear. |
 | 3 | [Hybrid spatial construction](systems/vehicle-construction.md) | Combine structural hardpoints with spatial placement. Use part data before building the editor. |
-| 4 | [Simulation-oriented handling](systems/vehicle-physics.md) | Allow plausible bad builds. Separate free input adjustments from installed driver aids. |
+| 4 | [Simulation-oriented handling](systems/vehicle-physics.md) | Keep Rapier suspension and apply tire forces at the ground contacts. Allow plausible bad builds. Separate free input adjustments from installed driver aids. |
 | 5 | [Localized damage](systems/damage-and-armor.md) and [vulnerable occupants](systems/drivers-and-crew.md) | Invest in vehicle and personal protection. Track crew and vehicle outcomes separately. |
 | 6 | [Realistic materials and simplified shapes](design/visual-direction.md) | Test rendering costs early and protect physics fidelity. |
 | 7 | [Permanent player-accessible testing facility](design/proving-grounds.md) | Share the simulation with the arena. Keep a useful testing loop even without competition. |

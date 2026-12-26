@@ -1,6 +1,6 @@
 # Performance targets
 
-All numbers are goals. No RealCar build has been benchmarked.
+The targets below apply to gameplay. The [first benchmark](#first-benchmark) covers a short diagnostic route.
 
 | Scenario | Output resolution | Target |
 | --- | --- | --- |
@@ -18,8 +18,32 @@ All numbers are goals. No RealCar build has been benchmarked.
 - Report median, 95th and 99th percentile frame time, average FPS, tick cost, catch-up events and memory growth. Record GPU time when available. A 60 FPS frame has roughly 16.7 ms, a 30 FPS frame roughly 33.3 ms.
 - Check that steering, braking and collision outcomes hold across quality settings. Share one simulation across views. Reduce shadows, particles, reflections, distant detail and render scale before compromising physics.
 
-## Results template
+## First benchmark
 
-| Build and scene | Hardware and browser | Resolution and views | Cars | Median / p95 / p99 ms | Mean FPS | Tick ms | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Pending | — | — | — | — | — | — | — |
+Build `0.1.0-dev.1`, 26 December 2026. MacBook Pro Mac16,7, Apple M4 Pro (14 CPU cores, integrated M4 Pro GPU via ANGLE Metal), 48 GB memory, macOS 26.7.5, AC power, power mode 0. Headless Google Chrome 159.0.8154.113, WebGL 2, device pixel ratio 1, 1920 × 1080 physical pixels combined. Antialiasing, a 2048² PCF sun shadow map, procedural environment lighting and the full course were enabled. The benchmark omits the HUD.
+
+Run `npm run build` then `npm run benchmark`. The [script](../../tests/benchmark.ts) opens each offline scenario. The [route](../../src/benchmark.ts) warms up for 120 ticks, applies full throttle for 300 ticks and brakes for 120. Each car starts in its own lane and receives the same commands. Four views use four 960 × 540 viewports in one WebGL canvas and one physics world. Half-rate draws every other animation frame.
+
+| Run | Cars | Views | Median / p95 / p99 ms | Mean FPS | Mean tick ms | Multi-tick frames |
+| --- | --- | --- | --- | --- | --- | --- |
+| Solo | 1 | 1 | 16.7 / 16.8 / 16.8 | 60.0 | 0.23 | 20 |
+| Half-rate | 1 | 1 | 33.3 / 33.4 / 33.4 | 30.0 | 0.21 | 211 |
+| Fleet | 4 | 1 | 16.7 / 16.8 / 16.8 | 60.0 | 0.38 | 14 |
+| Quad | 4 | 4 | 16.7 / 16.7 / 16.8 | 60.0 | 0.20 | 0 |
+
+Every car finished at Z = −125.248825 m with zero discarded simulation time. Multi-tick frames include the warm-up boundary and normal scheduling near the tick interval. Tick time includes commands, physics and snapshots. Frame intervals come from animation callbacks. Chrome's coarse JS heap counter reported zero change over each short run. GPU duration and long-term memory growth were not measured.
+
+This is one pass per scenario with a browser frame cap. The variation in tick costs needs repeated samples. Interactive split-screen, collisions under load, effects, physical controllers, Windows and other GPUs remain untested.
+
+## Contact force benchmark
+
+Build `0.1.0-dev.2` used the same machine, power mode, browser, resolution, graphics settings and route as the [first benchmark](#first-benchmark). This pass includes the [revised tire forces](../systems/vehicle-physics.md#stock-wheel-evaluation).
+
+| Run | Cars | Views | Median / p95 / p99 ms | Mean FPS | Mean tick ms | Multi-tick frames |
+| --- | --- | --- | --- | --- | --- | --- |
+| Solo | 1 | 1 | 16.7 / 16.8 / 16.8 | 60.0 | 0.40 | 5 |
+| Half-rate | 1 | 1 | 33.3 / 33.4 / 33.5 | 29.9 | 0.24 | 208 |
+| Fleet | 4 | 1 | 16.7 / 16.7 / 16.8 | 60.0 | 0.42 | 0 |
+| Quad | 4 | 4 | 16.7 / 16.7 / 16.8 | 60.0 | 0.22 | 29 |
+
+Every car finished at Z = −121.682030 m. No simulation time was dropped. The coarse heap counter reported zero change. The higher solo tick cost (0.40 ms vs 0.23 ms) warrants repeat sampling before attributing the difference to tire calculations. The same measurement limits apply.

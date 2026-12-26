@@ -6,7 +6,7 @@ Use the realism of A with the clearer silhouettes and color separation of B. The
 
 ## No. 27 in five scenes
 
-These six PNGs are AI-generated concept artwork made for RealCar with OpenAI image generation. They illustrate intent. Actual browser rendering, performance and mechanical geometry remain unverified.
+These six PNGs are AI-generated concept artwork made for RealCar with OpenAI image generation. They illustrate intent. See the [prototype measurements](performance-targets.md) for the first browser scene.
 
 ### Garage
 
@@ -41,3 +41,9 @@ Make installed equipment visible. Only draw a targeting display when the build p
 ## Production approach
 
 Use original modular models, shared physically based materials, normal maps for fine surface detail and simplified collision shapes. Reserve geometry for silhouettes and moving parts. Use compressed textures, levels of detail, instancing, baked static lighting and bounded effects. Compare representative scenes against the [frame budgets](performance-targets.md).
+
+## Prototype assets
+
+The [Three.js scene](../../src/view) builds the No. 27, wheels, markings, industrial structures, sky and terrain from original geometry, generated textures and lettering. The concept PNGs stay in the documentation. The HUD uses original inline SVG icons.
+
+Barlow and Barlow Condensed are by the [Barlow Project Authors](https://github.com/jpt/barlow), distributed through Fontsource under the SIL Open Font License 1.1. The [build](../../vite.config.ts) embeds both font licenses and the Three.js (MIT) and Rapier (Apache-2.0) notices in the HTML file.
