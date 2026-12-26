@@ -1,20 +1,26 @@
 # RealCar
 
-A browser-based, third-person vehicle combat game. Build a car on a budget, take it into an arena, and find out what your design decisions cost you under fire.
+Build a combat vehicle in a browser, take it to the proving grounds, then find out what your engineering decisions cost you in the arena.
 
-**Status — Planning.** This repository contains the design and technical plan. There is no playable build yet.
+**Design stage · No playable build yet.** The first milestone is [v0.1 — The Proving Grounds](docs/design/proving-grounds.md). Start with one controllable car and a repeatable ballast test.
 
-## Start here
+![Concept art of the yellow No. 27 with its hood and front wheel removed in the workshop](docs/concepts/01-garage.png)
 
-- [Technology choices](docs/technology.md) explains the proposed stack, where each tool fits, and what the driving prototype needs to prove.
-- [Game plan and roadmap](docs/game-plan.md) defines the first arena, the vehicle systems, and the path from a driving test to a campaign.
+*Concept art for the garage. See [all six visual references](docs/design/visual-direction.md).*
 
-## The idea
+## Explore the design
 
-A driver adds heavy front armor to survive head-on attacks. The nose now sits lower, the car accelerates more slowly, and the rear remains exposed. An opponent with a lighter car can exploit that tradeoff by circling behind.
+| Question | Start here |
+| --- | --- |
+| What makes a good build? | [Vision](docs/vision.md) · [Game design](docs/game-design.md) |
+| What have we decided? | [Decision record](docs/decisions.md) · [Roadmap through v1.0](docs/roadmap.md) |
+| How will it run? | [Technology choices](docs/technology.md) · [Architecture](docs/architecture.md) · [Performance targets](docs/design/performance-targets.md) |
+| How do I contribute? | [Working in this repository](AGENTS.md) · [Changelog](CHANGELOG.md) |
+| What informed the plan? | [Neon review](docs/reviews/neon-review.md) · [Opus review](docs/reviews/opus-review.md) · [References](docs/research/references.md) |
+| What might come later? | [Experimental modes and research](docs/research/future-experiments.md) |
 
-RealCar aims to make those decisions visible in the way a car drives and fights. The browser lets a tester join by opening a link. A small, single-player arena keeps the first release focused on driving and combat.
+## System guides
 
-## First milestone
-
-Drive one car around a test course in a desktop browser. Brake hard, take a corner, cross a bump, then repeat with extra weight over the front axle. Compare the measurements and the feel from the chase camera. This is the first test of both the physics and the design.
+- **Build and drive** — [Construction](docs/systems/vehicle-construction.md), [physics](docs/systems/vehicle-physics.md), [controls and cameras](docs/systems/controls-and-cameras.md)
+- **Fight and survive** — [Weapons](docs/systems/weapons-and-targeting.md), [damage](docs/systems/damage-and-armor.md), [drivers and crew](docs/systems/drivers-and-crew.md)
+- **Compete** — [AI](docs/systems/artificial-intelligence.md), [multiplayer](docs/systems/multiplayer.md), [match rules](docs/systems/competition-rules.md)

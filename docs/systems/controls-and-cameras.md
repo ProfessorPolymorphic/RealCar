@@ -1,0 +1,30 @@
+# Controls and cameras
+
+Support standard gamepads and keyboard/mouse in the first driving build. Tune proportional steering and pedals on a physical controller. Verify Xbox-style and PlayStation devices where available. Browser mappings can vary.
+
+## Initial bindings to playtest
+
+| Action | Standard gamepad | Keyboard and mouse |
+| --- | --- | --- |
+| Steer | Left stick horizontal | A / D |
+| Accelerate | Right trigger | W |
+| Brake, then reverse when stopped | Left trigger | S |
+| Handbrake | A | Space |
+| Look and request aim | Right stick | Mouse |
+| Recenter | Right stick click | Middle mouse |
+| Primary / secondary fire | Right / left bumper | Left / right mouse |
+| Defense / cycle weapons | B / X | Q / E |
+| Change camera | Y | C |
+| Pause | Menu | Escape |
+
+These bindings are proposals. Enable remapping as the controls mature. Reserve D-pad for equipment and left stick click for the horn. Neutralize stuck inputs after disconnect, pause or focus loss. Check reconnection and player ownership before resuming.
+
+## Commands and assistance
+
+Normalize steering to −1 through +1 and pedals to 0 through 1. Route desired aim, trigger state and equipment requests to the assigned station. Keep camera preferences local. Apply stick dead zones, response curves, keyboard smoothing and optional recentering per player. Separate these from equipment that changes traction, braking or aiming.
+
+## Looking versus firing
+
+Follow behind the car by default. Offer free orbit and manual recenter, with adjustable return delay. Looking sideways never turns a fixed gun. A movable mount follows a requested direction only within its physical limits. Test the return behavior during sustained aim. Avoid a free predictive marker in the base vehicle.
+
+Start with chase and orbit. Add hood, cockpit, tactical spectator and replay views later. Test that two players can drive, look, fire and recenter independently without changing the other view.

@@ -1,6 +1,6 @@
 # Technology choices
 
-[RealCar](../README.md) · [Game plan](game-plan.md)
+[RealCar](../README.md) · [Architecture](architecture.md) · [Roadmap](roadmap.md)
 
 ## Proposed stack
 
@@ -16,10 +16,17 @@ Start with **TypeScript, Vite, Three.js and Rapier**. The first build will run l
 | [Blender](https://www.blender.org/) | Author cars, modular equipment and arena props | Separate wheels, panels and weapons make visual damage and interchangeable parts practical. Use simple shapes until handling works. |
 | [glTF 2.0 / GLB](https://www.khronos.org/gltf/) | Move models from Blender into Three.js | Named nodes preserve wheel pivots and mount points. A GLB can package a model and its materials for delivery. |
 | [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) | Spatial engines, skids, impacts and weapons | Engine pitch can follow RPM and tire noise can follow slip. Start audio on a player gesture. |
+| [Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API) | Analog sticks, triggers and local controllers | Normalize devices into the same commands as keyboard and mouse. |
+
+## Supporting tools to evaluate
+
+Use [Vitest](https://vitest.dev/) for parts and simulation tests, [Playwright](https://playwright.dev/) for browser loading and integration checks, and [lil-gui](https://lil-gui.georgealways.com/) for development tuning. Test physical controllers separately. These are candidates and no packages have been installed.
+
+For connected play, evaluate Node.js hosting the same simulation, WebSockets and compact binary snapshots. Consider PostgreSQL if persistent online competitions need it. Keep these choices provisional until the [network tests](systems/multiplayer.md) justify them.
 
 ## How a frame works
 
-1. **Read controls.** Convert keyboard and mouse input into steering, throttle, brake, aim and fire commands. AI drivers will eventually issue the same commands.
+1. **Read controls.** Convert gamepad and keyboard/mouse input into steering, throttle, brake, aim and fire commands. AI drivers will eventually issue the same commands.
 2. **Advance the simulation.** Start with fixed 1/60-second steps. Apply steering and drivetrain inputs, update the raycast vehicle, then step the physics world. Keep a cap on catch-up work after a slow frame or a background tab.
 3. **Resolve consequences.** Use contact and hit data to update armor and components. A steering hit can reduce steering range on the next step. Each event should apply damage once.
 4. **Present the result.** Interpolate poses for rendering. The camera, wheel meshes, sound and HUD read simulation state. Changing the display refresh rate should leave the handling consistent.
@@ -38,9 +45,9 @@ Useful references from Vehicle Fundamentals include [wheel load](https://vehicle
 
 | Question | Test |
 | --- | --- |
-| Does the car respond predictably? | Record acceleration time, stopping distance from a fixed speed, turning radius and resting suspension travel. Repeat with front ballast. Check the direction and magnitude of changes before adding assists. |
+| Does the car respond predictably? | Record acceleration time, stopping distance from a fixed speed, turning radius and resting suspension travel. Repeat with front ballast. Check the direction and magnitude of changes with vehicle aids disabled. |
 | Does frame rate affect the result? | Replay the same timed inputs at different render rates and compare the measurements. Investigate differences before tuning by feel. |
 | Can we share a build? | Open the production build from a static host on the development Mac and gaming PC. Verify the physics module, models and audio load without a local development server. |
 | Can four cars run smoothly? | Target 60 FPS on the gaming PC. Record hardware, browser and resolution. Measure physics and rendering separately against a roughly 16.7 ms frame budget. |
 
-The first arena runs entirely on the player's machine. Hosting, accounts, persistent saves and multiplayer networking can be decided separately. A private source repository does not determine who can access a future hosted build.
+Local play must work offline once installed or cached. Verify a cold reload without a network connection before claiming offline support. A private source repository does not determine who can access a future hosted build.
