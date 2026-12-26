@@ -4,6 +4,7 @@
 
 - Added a [solo duel](README.md#first-duel) against a pursuing driver in an enclosed yard. Pick the Bruiser or Flanker and compare a fixed machine gun with a limited pivot.
 - Connected the [duel rules](docs/systems/weapons-and-targeting.md#current-implementation) to two simulated cars. Added tracers, hit feedback, armor and torque readouts, a timer, results and immediate rematches.
+- Fixed sustained pivot aim, mouse capture on pause and restart, and fixed-gun pursuit against nearby targets off the firing line. Added a pause before leaving a live duel and gamepad access to setup from pause and results.
 - Added [repeatable yard tests](tests/combat/yard.test.ts) and offline Chrome coverage using keyboard, mouse and synthetic gamepad input.
 
 ## Unreleased — The Proving Grounds

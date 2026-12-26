@@ -1,6 +1,7 @@
 // Body origin midway between axles. +X right, +Y up, -Z forward.
 export const gravity = 9.81
 export const dt = 1 / 60
+export const hullHalfWidth = 0.96
 export const axle = 1.36
 export const radius = 0.34
 export const mount = 0.04

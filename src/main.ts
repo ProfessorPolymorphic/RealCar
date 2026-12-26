@@ -11,7 +11,7 @@ import { Grounds, type Pose } from './sim/world.ts'
 import { View } from './view/scene.ts'
 import './style.css'
 
-type MenuAction = Action | 'results' | 'configure' | 'bruiser' | 'flanker' | 'fixed' | 'pivot'
+type MenuAction = Action | 'results' | 'bruiser' | 'flanker' | 'fixed' | 'pivot'
 const presets = Object.keys(setups) as Setup[]
 const revs = Array.from({ length: 28 }, () => el('rev').appendChild(document.createElement('i')))
 
@@ -60,9 +60,9 @@ async function start() {
   const results: Result[] = []
   const input = new Input(scene, action, () => pause(true))
 
-  function pause(value: boolean, help = false) {
+  function pause(value: boolean, help = false, keepDriving = false) {
     if (value && (arena?.selecting || arena?.over)) return
-    input.clear()
+    input.clear(keepDriving)
     paused = value
     helpOpen = value && help
     el('overlay').hidden = !paused
@@ -99,7 +99,8 @@ async function start() {
   function switchMode(mode: 'practice' | 'setup' | 'fight') {
     const duel = mode !== 'practice'
     const fight = mode === 'fight'
-    pause(false)
+    const restart = fight && arena && !arena.selecting && !arena.over
+    pause(false, false, restart)
     input.combat = duel
     input.selecting = duel && !fight
     main.classList.toggle('fighting', duel)
@@ -108,7 +109,6 @@ async function start() {
     el('combat').hidden = !fight
     for (const id of ['data', 'notice', 'results', 'finish']) el(id).hidden = true
     show('destination', duel ? 'Free drive' : 'First duel')
-    show('drag', duel ? 'Right drag' : 'Drag')
     show('reset-label', duel ? 'Restart duel' : 'Reset')
     scene.setAttribute(
       'aria-label',
@@ -130,15 +130,18 @@ async function start() {
     }
     grounds = arena.game.match.grounds
     current = previous = arena.current[0]
-    view.enterYard(player)
+    view.enterYard(player, arena.game.match.duel.mount(0).arc / 2)
     clock = new FixedClock()
     last = alpha = 0
     braking = false
   }
 
   function action(key: MenuAction) {
-    if (key === 'duel') return switchMode(arena ? 'practice' : 'setup')
-    if (key === 'configure') return switchMode('setup')
+    if (key === 'duel') {
+      if (arena && !arena.selecting && !arena.over && !paused) return pause(true)
+      return switchMode(arena ? 'practice' : 'setup')
+    }
+    if (key === 'configure' && arena && (paused || arena.over)) return switchMode('setup')
     if (arena?.selecting) {
       if (key === 'pause') return switchMode('practice')
       if (key === 'fight' || key === 'reset') return switchMode('fight')
@@ -167,6 +170,7 @@ async function start() {
         reset(false, !trial)
         break
       case 'center':
+        input.dx = input.dy = 0
         view.center()
         break
       case 'camera':
@@ -186,9 +190,9 @@ async function start() {
   }
 
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
-    button.onclick = () => {
+    button.onclick = (event) => {
       action(button.dataset.action as MenuAction)
-      button.blur()
+      if (event.detail) button.blur()
     }
   }
 

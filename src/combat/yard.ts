@@ -23,7 +23,7 @@ export const starts: Pair<Start> = [
 ]
 
 export function yard(player: Build, swivel: boolean) {
-  const rival = player === 'Bruiser' ? 'Flanker' : 'Bruiser'
+  const rival: Build = player === 'Bruiser' ? 'Flanker' : 'Bruiser'
   const loadout = (name: Build): Loadout => ({
     mount: swivel ? limitedPivot(pivot) : fixedBracket(pivot),
     gun,

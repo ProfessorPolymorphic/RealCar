@@ -82,21 +82,17 @@ export function depot() {
     box(lines, amber, 82, 0.004, 0.19, 0, 0.004, side * 41)
     box(lines, amber, 0.19, 0.004, 82, side * 41, 0.004, 0)
     for (let i = 0; i < 10; i++) box(lines, cream, 1.56, 0.004, 0.16, side * (12 + i * 3), 0.004, 0)
-    const start = starts[side < 0 ? 1 : 0]
+  }
+  for (const start of starts) {
+    const grid = new T.Group()
+    grid.position.set(start.x, 0, start.z)
+    grid.rotation.y = start.heading
     for (const x of [-2.2, 2.2]) {
-      box(lines, cream, 0.14, 0.004, 6.5, x + start.x, 0.004, start.z)
+      box(grid, cream, 0.14, 0.004, 6.5, x, 0.004, 0)
       for (let i = 0; i < 6; i++)
-        box(
-          lines,
-          amber,
-          0.75,
-          0.004,
-          0.32,
-          x * 1.26 + start.x,
-          0.004,
-          start.z + side * (i - 2.5),
-        ).rotation.y = Math.sign(x) * 0.6
+        box(grid, amber, 0.75, 0.004, 0.32, x * 1.26, 0.004, i - 2.5).rotation.y = Math.sign(x) * 0.6
     }
+    for (const child of [...grid.children]) lines.attach(child)
   }
   batch(lines, false)
   g.add(lines)

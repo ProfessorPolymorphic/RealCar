@@ -10,9 +10,9 @@ Use **B** or the ballast arrows to rebuild the car at the start. **T** starts or
 
 ## Solo duel
 
-Press **V** or gamepad X to switch modes. At setup, click a car and mount or use D-pad left/right for the car and up/down for the mount. Enter or A starts the round. **R** or View restarts it. To change equipment, choose **Change setup** while paused or after a result.
+Press **V** or gamepad X to switch modes. At setup, click a car and mount or use D-pad left/right for the car and up/down for the mount. Enter or A starts the round. **R** or View restarts it. A manual restart during play preserves held driving keys and clears fire and look input. Pressing **V** or X during a live round pauses first. Press it again to leave, or resume with **Esc** or Menu. To change equipment, choose **Change setup** or press gamepad B while paused or after a result.
 
-Right-drag, **Q / E** or the right stick changes the view and requests pivot aim. The fixed gun follows only the car. Hold **F**, left click or the right bumper to fire. Ballast and trial shortcuts are inactive in the yard. Release held inputs after pausing. The browser tests use synthetic gamepad input. Physical controller tuning is still open.
+Right-drag, **Q / E** or the right stick changes the view and requests pivot aim. Chase holds the pivot bearing within its 15° stops. Middle-click or press the right stick to recenter, including while firing. Orbit allows a full look around while the gun stays within its stops. The fixed gun follows only the car. Hold **F**, left click or the right bumper to fire. Ballast and trial shortcuts are inactive in the yard. After a pause or restart, release and press the fire control again to shoot. The browser tests use synthetic gamepad input. Physical controller tuning is still open.
 
 ## Proposed bindings for expanded equipment
 

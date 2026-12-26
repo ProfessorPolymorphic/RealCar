@@ -2,6 +2,7 @@ import { idle, type DriverCommand } from './sim/drive.ts'
 import { dt } from './sim/spec.ts'
 
 export type Action =
+  | 'configure'
   | 'build'
   | 'mount'
   | 'duel'
@@ -52,6 +53,8 @@ export class Input {
   private padIndex?: number
   private previousButtons: boolean[] = []
   private waitForNeutral = false
+  private readonly canvas: HTMLCanvasElement
+  private pointerId?: number
   private dragging = false
   private firing = false
   combat = false
@@ -69,9 +72,10 @@ export class Input {
   dy = 0
 
   constructor(canvas: HTMLCanvasElement, action: (key: Action) => void, suspend: () => void) {
+    this.canvas = canvas
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.code === 'Enter' && e.target instanceof HTMLButtonElement) return
+      if ((e.code === 'Enter' || e.code === 'Space') && e.target instanceof HTMLButtonElement) return
       if (e.code === 'Space') e.preventDefault()
       if (e.repeat) return
       if (shortcuts[e.code]) action(shortcuts[e.code])
@@ -89,18 +93,23 @@ export class Input {
         suspend()
       }
     })
-    canvas.addEventListener('pointerdown', (e) => {
+    // Mouse chords only produce pointerdown for the first button.
+    canvas.addEventListener('mousedown', (e) => {
       if (e.button === 1) {
         e.preventDefault()
         action('center')
-        return
       }
+    })
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.button !== 2) return
+      this.pointerId = e.pointerId
       if (this.combat && e.button === 0) this.firing = true
       else this.dragging = true
       canvas.setPointerCapture(e.pointerId)
     })
     canvas.addEventListener('pointermove', (e) => {
-      if (this.combat && canvas.hasPointerCapture(e.pointerId)) {
+      if (e.pointerId !== this.pointerId) return
+      if (this.combat) {
         this.firing = !!(e.buttons & 1)
         this.dragging = !!(e.buttons & 2)
       }
@@ -108,16 +117,29 @@ export class Input {
       this.dx += e.movementX * 0.006
       this.dy += e.movementY * 0.004
     })
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      canvas.addEventListener(event, () => {
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+      canvas.addEventListener(event, (e) => {
+        if (e.pointerId !== this.pointerId) return
+        // Chrome can drop capture when just one button of a chord is released.
+        if (event === 'lostpointercapture' && e.buttons & 3 && e.pointerType === 'mouse') {
+          canvas.setPointerCapture(e.pointerId)
+          return
+        }
+        this.pointerId = undefined
         this.dragging = this.firing = false
       })
     }
     canvas.addEventListener('contextmenu', (e) => e.preventDefault())
   }
 
-  clear(keepKeys = false) {
-    if (!keepKeys) this.keys.clear()
+  clear(keepDriving = false) {
+    // A held pointer must not revive fire or look on the next mouse movement.
+    const id = this.pointerId
+    this.pointerId = undefined
+    if (id !== undefined && this.canvas.hasPointerCapture(id)) this.canvas.releasePointerCapture(id)
+    for (const code of this.keys) {
+      if (!keepDriving || !['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(code)) this.keys.delete(code)
+    }
     this.keyboard = { ...idle }
     this.gamepad = { ...idle, fire: false, lookX: 0, lookY: 0 }
     this.dragging = this.firing = false
@@ -142,6 +164,7 @@ export class Input {
     if (this.waitForNeutral && !Object.values(values).some(Boolean)) this.waitForNeutral = false
     const buttons = pad.buttons.map((b) => b.pressed)
     const bindings: [number, Action][] = [
+      [1, 'configure'],
       [2, 'duel'],
       [3, 'camera'],
       [9, 'pause'],

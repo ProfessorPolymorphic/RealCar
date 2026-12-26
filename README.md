@@ -26,9 +26,11 @@ Open the Vite URL in a WebGL 2 desktop browser. For offline play, run `npm run b
 ## First duel
 
 1. Select **First duel** or press **V**. Pick the Bruiser for extra front armor or the lighter Flanker for acceleration. Your opponent gets the other car. Choose the gun mount for both cars and press **Enter**.
-2. Steer to aim the fixed gun. With the pivot, right-drag or tap **Q / E** to swing up to 15° either way. Middle-click to recenter. Hold **F** or the left mouse button to fire. Watch the tracers and the hit reports below each car’s integrity bar.
+2. Steer to aim the fixed gun. With the pivot, right-drag or tap **Q / E** to swing up to 15° either way. Chase holds the angle until you adjust it or middle-click to recenter. Press **C** for a wider look in orbit. Hold **F** or the left mouse button to fire. Watch the tracers and the hit reports below each car’s integrity bar.
 3. Protect any side whose armor reaches zero. Hits there now damage the hull. Below 50 integrity, engine torque drops to 55%. Knock out the opponent within 90 seconds or draw.
-4. Press **R** for a fresh round, **Esc** for the pause menu or **V** to return to the test pad. On a standard gamepad, use **X** to switch modes, the D-pad to change car and mount, **A** to start, the right stick to look, the right bumper to fire and **View** to restart.
+4. Press **R** to restart or **Esc** to pause. Press **V** to leave from pause or results. During a live round, the first **V** pauses so you can still resume.
+
+On a standard gamepad, use **X** like **V**, the D-pad to change car and mount, **A** to start, the right stick to look and aim, the right bumper to fire and **View** to restart. Press **B** on pause or results to change setup.
 
 The [solo duel](docs/systems/weapons-and-targeting.md#current-implementation) is the first playable part of v0.2. Two-player split-screen, physical gamepad checks and the [duel playtest](docs/game-design.md#first-duel-experiment) remain open.
 

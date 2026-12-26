@@ -728,10 +728,13 @@ main:not(.fighting) .combat-only,
   }
 }
 @media (max-width: 850px), (max-height: 610px) {
-  #armor,
-  #fire-hints {
+  #armor {
     scale: 0.8;
     transform-origin: bottom left;
+  }
+  #fire-hints {
+    transform: translateX(-50%) scale(0.8);
+    transform-origin: bottom center;
   }
   #briefing {
     left: 2vw;
@@ -746,8 +749,8 @@ main:not(.fighting) .combat-only,
     display: none;
   }
   #score {
-    scale: 0.83;
-    transform-origin: top left;
+    transform: translateX(-50%) scale(0.83);
+    transform-origin: top center;
   }
 }
 @media (max-width: 590px) {

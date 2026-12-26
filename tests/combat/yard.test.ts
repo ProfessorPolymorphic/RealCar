@@ -11,12 +11,12 @@ beforeAll(async () => {
 })
 
 function run(match: Match, fire = false) {
-  const bot = new Pursuit()
+  const bot = new Pursuit(match.duel)
   const hits = [0, 0]
   while (!match.duel.result && match.duel.tick < 900) {
     const [player, rival] = match.poses()
     const aim = toWorld(player.rotation, { x: 0.157, y: 0, z: -1 })
-    const crew = bot.drive(match.grounds, rival, player)
+    const crew = bot.drive(match.grounds, [player, rival])
     const { reports } = match.step([{ drive: idle, gun: { aim, fire } }, crew])
     for (const report of reports) hits[report.target]++
   }
@@ -63,12 +63,12 @@ test('an obstruction cuts sight and fire, and the driver only backs up with clea
   try {
     const grounds = match.grounds
     const [player, rival] = match.poses()
-    const see = () => sight(grounds, rival.position, player.position)
+    const see = () => sight(grounds, rival.position, player.position, 1)
     expect(see()).not.toBeNull()
     grounds.world.createCollider(R.ColliderDesc.cuboid(8, 2, 0.5))
     grounds.step([idle, idle])
     expect(see()).toBeNull()
-    const bot = new Pursuit()
+    const bot = new Pursuit(match.duel)
     const ahead = toWorld(rival.rotation, { x: 0, y: 0, z: -25 })
     const repeat = (visible: typeof ahead | null, clear: boolean, ticks: number) => {
       let cmd
@@ -114,6 +114,60 @@ test('the open lane replaces the test course and stops shots and cars at the yar
     }
     expect(closest).toBeLessThan(-40)
     expect(closest).toBeGreaterThan(-halfYard)
+  } finally {
+    match.free()
+  }
+})
+
+test.each([
+  [2.2, 11],
+  [-1.5, 10],
+  [1.2, 12],
+  [-1.6, 8],
+])('a fixed gun realigns on a parked target at x=%s, z=-%s', (x, distance) => {
+  const { match } = yard('Bruiser', false)
+  try {
+    const [player, bot] = match.grounds.cars
+    bot.body.setTranslation({ x: 0, y: 0.62, z: 0 }, true)
+    bot.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true)
+    player.body.setTranslation({ x, y: 0.62, z: -distance }, true)
+    player.body.setRotation({ x: 0, y: 1, z: 0, w: 0 }, true)
+    for (let i = 0; i < 90; i++) match.grounds.step([idle, idle])
+    const result = run(match)
+    expect(result.hits[0]).toBeGreaterThan(0)
+    expect(result.result).toEqual({ winner: 1, reason: 'knockout' })
+  } finally {
+    match.free()
+  }
+})
+
+test('the driver reacquires a player who steers away and then stops', () => {
+  const { match } = yard('Bruiser', false)
+  try {
+    const bot = new Pursuit(match.duel)
+    const steering = { ...idle, throttle: 1, steer: 0.5 }
+    for (let tick = 0; tick < 60 * 30 && !match.duel.result; tick++) {
+      const poses = match.poses()
+      const drive = tick < 120 ? steering : { ...idle, brake: poses[0].speed > 0.25 ? 1 : 0 }
+      match.step([{ drive, gun: { aim: null, fire: false } }, bot.drive(match.grounds, poses)])
+    }
+    expect(match.duel.result).toEqual({ winner: 1, reason: 'knockout' })
+  } finally {
+    match.free()
+  }
+})
+
+test('a driver on side zero checks behind horizontally even when pitched nose up', () => {
+  const { match } = yard('Flanker', false)
+  try {
+    const bot = new Pursuit(match.duel, 0)
+    const poses = match.poses()
+    const [self, target] = poses
+    expect(sight(match.grounds, self.position, target.position, 0)).not.toBeNull()
+    // Hold the observation still until the stuck driver tries to reverse.
+    const raised = { ...self, rotation: { x: Math.sin(0.1), y: 0, z: 0, w: Math.cos(0.1) } }
+    for (let i = 0; i < 110; i++) bot.drive(match.grounds, [raised, target])
+    expect(bot.drive(match.grounds, [raised, target]).drive.brake).toBeGreaterThan(0)
   } finally {
     match.free()
   }

@@ -1,7 +1,7 @@
 import { maxLoad, applyTireForces } from './tires.ts'
 import R from '@dimforge/rapier3d-compat'
 import { Drive, type DriverCommand } from './drive.ts'
-import { barriers, bumps, dt, gravity, radius, rest, specification, wheels, type Setup } from './spec.ts'
+import { barriers, bumps, dt, gravity, hullHalfWidth, radius, rest, specification, wheels, type Setup } from './spec.ts'
 
 export class Car {
   readonly body: R.RigidBody
@@ -19,7 +19,7 @@ export class Car {
         .setCcdEnabled(true)
         .setAngularDamping(0.25),
     ))
-    world.createCollider(R.ColliderDesc.cuboid(0.96, 0.28, 2.26).setMass(0), body)
+    world.createCollider(R.ColliderDesc.cuboid(hullHalfWidth, 0.28, 2.26).setMass(0), body)
     world.createCollider(
       R.ColliderDesc.cuboid(0.76, 0.24, 0.93).setTranslation(0, 0.52, 0.22).setMass(0),
       body,
