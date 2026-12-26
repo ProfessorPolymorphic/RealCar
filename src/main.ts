@@ -1,3 +1,6 @@
+import { DuelScreen } from './duel-screen.ts'
+import type { Build } from './combat/yard.ts'
+import { el, show } from './ui.ts'
 import { benchmark } from './benchmark.ts'
 import R from '@dimforge/rapier3d-compat'
 import { Input, type Action } from './input.ts'
@@ -8,11 +11,7 @@ import { Grounds, type Pose } from './sim/world.ts'
 import { View } from './view/scene.ts'
 import './style.css'
 
-const el = (id: string) => document.getElementById(id)!
-const show = (id: string, value: string | number) => {
-  const node = el(id)
-  if (node.textContent !== String(value)) node.textContent = String(value)
-}
+type MenuAction = Action | 'results' | 'configure' | 'bruiser' | 'flanker' | 'fixed' | 'pivot'
 const presets = Object.keys(setups) as Setup[]
 const revs = Array.from({ length: 28 }, () => el('rev').appendChild(document.createElement('i')))
 
@@ -46,6 +45,10 @@ async function start() {
     return benchmark(view, scenario, el('loading'))
   }
   let setup: Setup = 'A'
+  const main = document.querySelector('main')!
+  let arena: DuelScreen | undefined
+  let player: Build = 'Bruiser'
+  let swivel = false
   let grounds: Grounds, clock: FixedClock
   let current: Pose, previous: Pose
   let paused = false,
@@ -58,6 +61,7 @@ async function start() {
   const input = new Input(scene, action, () => pause(true))
 
   function pause(value: boolean, help = false) {
+    if (value && (arena?.selecting || arena?.over)) return
     input.clear()
     paused = value
     helpOpen = value && help
@@ -92,7 +96,64 @@ async function start() {
     el('results').hidden = true
   }
 
-  function action(key: Action | 'results') {
+  function switchMode(mode: 'practice' | 'setup' | 'fight') {
+    const duel = mode !== 'practice'
+    const fight = mode === 'fight'
+    pause(false)
+    input.combat = duel
+    input.selecting = duel && !fight
+    main.classList.toggle('fighting', duel)
+    main.classList.toggle('selecting', duel && !fight)
+    el('briefing').hidden = !duel || fight
+    el('combat').hidden = !fight
+    for (const id of ['data', 'notice', 'results', 'finish']) el(id).hidden = true
+    show('destination', duel ? 'Free drive' : 'First duel')
+    show('drag', duel ? 'Right drag' : 'Drag')
+    show('reset-label', duel ? 'Restart duel' : 'Reset')
+    scene.setAttribute(
+      'aria-label',
+      duel
+        ? 'Duel yard. Right drag to look, left click to fire.'
+        : 'Proving grounds driving view. Drag to look around.',
+    )
+    if (!duel) {
+      arena = undefined
+      view.leaveYard()
+      reset()
+      return
+    }
+    trial = undefined
+    if (mode === 'fight' && arena) arena.start()
+    else {
+      grounds.free()
+      arena = new DuelScreen(player, swivel)
+    }
+    grounds = arena.game.match.grounds
+    current = previous = arena.current[0]
+    view.enterYard(player)
+    clock = new FixedClock()
+    last = alpha = 0
+    braking = false
+  }
+
+  function action(key: MenuAction) {
+    if (key === 'duel') return switchMode(arena ? 'practice' : 'setup')
+    if (key === 'configure') return switchMode('setup')
+    if (arena?.selecting) {
+      if (key === 'pause') return switchMode('practice')
+      if (key === 'fight' || key === 'reset') return switchMode('fight')
+      if (key === 'build') player = player === 'Bruiser' ? 'Flanker' : 'Bruiser'
+      else if (key === 'mount') swivel = !swivel
+      else if (key === 'bruiser' || key === 'flanker') player = key === 'bruiser' ? 'Bruiser' : 'Flanker'
+      else if (key === 'pivot' || key === 'fixed') swivel = key === 'pivot'
+      else return
+      return switchMode('setup')
+    }
+    if (arena?.over && key !== 'reset' && key !== 'fight') return
+    if (arena && !paused) {
+      if (key === 'reset' || (key === 'fight' && arena.over)) return switchMode('fight')
+      if (key === 'previous' || key === 'next' || key === 'trial') return
+    }
     if (key === 'pause') return pause(!paused)
     if (key === 'help') return pause(!paused || !helpOpen, true)
     if (paused) return
@@ -126,12 +187,18 @@ async function start() {
 
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
     button.onclick = () => {
-      action(button.dataset.action as Action | 'results')
+      action(button.dataset.action as MenuAction)
       button.blur()
     }
   }
 
   function update() {
+    if (arena) {
+      arena.step(input, view)
+      current = arena.current[0]
+      braking = arena.brakes[0]
+      return
+    }
     const cmd = trial?.command() ?? input.command()
     grounds.step([cmd])
     previous = current
@@ -187,10 +254,12 @@ async function start() {
     if (!paused) {
       const before = performance.now(),
         startTick = grounds.tick
-      alpha = clock.advance(elapsed, update)
+      if (!arena?.selecting && !arena?.over) alpha = clock.advance(last ? elapsed : 0, update)
       const ticks = grounds.tick - startTick
       if (ticks && !el('data').hidden) telemetry(elapsed * 1000, (performance.now() - before) / ticks)
-      view.render(previous, current, alpha, elapsed, input.dx, input.dy, braking)
+      if (arena?.selecting) el('pad-guide').hidden = !input.connected
+      if (arena) arena.draw(view, input, alpha, elapsed)
+      else view.render(previous, current, alpha, elapsed, input.dx, input.dy, braking)
       input.dx = input.dy = 0
       show('speed', Math.round(Math.abs(current.speed) * 3.6))
       show('rpm', Math.round(current.rpm))
@@ -205,7 +274,7 @@ async function start() {
 
   reset()
   el('loading').hidden = true
-  document.querySelector('main')!.hidden = false
+  main.hidden = false
   requestAnimationFrame(frame)
 }
 

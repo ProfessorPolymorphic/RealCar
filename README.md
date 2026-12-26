@@ -2,9 +2,9 @@
 
 Build a combat vehicle in a browser, take it to the proving grounds, then find out what your engineering decisions cost you in the arena.
 
-**Playable prototype · [v0.1 — The Proving Grounds](docs/design/proving-grounds.md)**
+**Playable offline · [The Proving Grounds](docs/design/proving-grounds.md) and [The First Duel](#first-duel)**
 
-Drive the yellow No. 27 on the test pad. Try the same 250 kg load over the front and rear axles, then raise it to see what changes in a corner. The garage and combat are later milestones.
+Drive the yellow No. 27 on the test pad. Try the same 250 kg load over the front and rear axles, then raise it to see what changes in a corner. Press **V** to take on the red No. 84 in the duel yard.
 
 ## Run locally
 
@@ -23,12 +23,21 @@ Open the Vite URL in a WebGL 2 desktop browser. For offline play, run `npm run b
 - Drag to look around. **C** switches between chase and orbit. Middle-click recenters. **R** resets, **Esc** pauses and **H** shows the [controls](docs/systems/controls-and-cameras.md).
 - Press **T** for the automated stock run. After it stops, press **B** to install front ballast and **T** to repeat. The results compare the last two completed runs in this session. **I** shows live telemetry.
 
+## First duel
+
+1. Select **First duel** or press **V**. Pick the Bruiser for extra front armor or the lighter Flanker for acceleration. Your opponent gets the other car. Choose the gun mount for both cars and press **Enter**.
+2. Steer to aim the fixed gun. With the pivot, right-drag or tap **Q / E** to swing up to 15° either way. Middle-click to recenter. Hold **F** or the left mouse button to fire. Watch the tracers and the hit reports below each car’s integrity bar.
+3. Protect any side whose armor reaches zero. Hits there now damage the hull. Below 50 integrity, engine torque drops to 55%. Knock out the opponent within 90 seconds or draw.
+4. Press **R** for a fresh round, **Esc** for the pause menu or **V** to return to the test pad. On a standard gamepad, use **X** to switch modes, the D-pad to change car and mount, **A** to start, the right stick to look, the right bumper to fire and **View** to restart.
+
+The [solo duel](docs/systems/weapons-and-targeting.md#current-implementation) is the first playable part of v0.2. Two-player split-screen, physical gamepad checks and the [duel playtest](docs/game-design.md#first-duel-experiment) remain open.
+
 ## Verify a change
 
 | Command | Purpose |
 | --- | --- |
 | `npm run typecheck` | Check strict TypeScript |
-| `npm test` | Run headless physics, playback and input tests |
+| `npm test` | Run headless driving, combat, AI, playback and input tests |
 | `npm run build` | Type-check and generate the standalone HTML file |
 | `npm run preview` | Serve the last production build locally with Vite |
 | `npm run test:browser` | Test the built file offline with Playwright and installed Google Chrome |

@@ -14,6 +14,10 @@
         <div class="brand"><i></i><i></i><i></i>REAL<span>CAR</span></div>
         <div class="mode"><b></b><span id="mode">Free drive</span></div>
         <nav>
+          <button data-action="duel" class="duel-link">
+            <svg viewBox="0 0 24 24"><path d="M3 21V4m0 1c6-5 12 5 18 0v10c-6 5-12-5-18 0" /></svg>
+            <span id="destination">First duel</span><kbd>V</kbd>
+          </button>
           <button data-action="camera" title="Change camera">
             <svg viewBox="0 0 24 24">
               <path d="M3 6h4l2-3h6l2 3h4v14H3Z" />
@@ -31,6 +35,70 @@
           </button>
         </nav>
       </header>
+      <section id="briefing" hidden>
+        <div class="label"><i></i> Yard 02 &nbsp; / &nbsp; Solo vs AI</div>
+        <h1>The first <span>duel</span></h1>
+        <p>
+          Break through the red car’s armor and knock it out in 90 seconds. If both cars survive, it’s a draw.
+        </p>
+        <h2>Your car</h2>
+        <div class="choices">
+          <button data-action="bruiser" aria-pressed="true">Bruiser<small>Heavy front plate</small></button>
+          <button data-action="flanker" aria-pressed="false">Flanker<small>Light and agile</small></button>
+        </div>
+        <div class="specs"><span id="weight"></span><span id="protection"></span></div>
+        <h2>Gun mount <small>Both cars</small></h2>
+        <div class="choices">
+          <button data-action="fixed" aria-pressed="true">Fixed<small>Steer to aim</small></button>
+          <button data-action="pivot" aria-pressed="false">Pivot<small>15° each way</small></button>
+        </div>
+        <p id="instruction"></p>
+        <p hidden id="pad-guide">D-pad ← → car · ↑ ↓ mount · A start · X exit</p>
+        <button data-action="fight" class="test">Start duel <kbd>Enter</kbd></button>
+        <button class="leave" data-action="duel">Back to proving grounds <kbd>V</kbd></button>
+      </section>
+      <div id="combat" hidden>
+        <section id="score">
+          <div class="team">
+            <div class="row"><span id="driver"></span><b id="hp"></b></div>
+            <div class="health"><div id="life"></div></div>
+            <span id="received"></span>
+          </div>
+          <div id="timer"></div>
+          <div class="team enemy">
+            <div class="row"><b id="enemy-hp"></b><span id="opponent"></span></div>
+            <div class="health"><div id="enemy-life"></div></div>
+            <span id="dealt"></span>
+          </div>
+        </section>
+        <section id="armor">
+          <div class="row"><span class="label">Armor</span><span id="power"></span></div>
+          <div class="plates">
+            <span id="plate-front"></span><span id="plate-left"></span>
+            <svg viewBox="0 0 48 88" aria-hidden="true">
+              <path fill="#848c96" d="M8 2h32l5 10v64l-5 9H8L3 76V12Z" />
+              <path
+                fill="#151b21"
+                d="M7 25l5 12h24l5-12-6-3H13ZM9 68l4-10h22l4 10-4 2H13ZM7 34v25l4-4V39Zm34 0v25l-4-4V39Z"
+              />
+              <path d="M24 0v18m-6-8 6-6 6 6" stroke="#ffcc18" stroke-width="4" />
+            </svg>
+            <span id="plate-right"></span><span id="plate-rear"></span>
+          </div>
+        </section>
+        <div id="fire-hints"><span id="aim"></span> <kbd>F</kbd> <span id="trigger">Fire</span></div>
+      </div>
+      <div id="finish" hidden>
+        <section class="panel">
+          <div class="label" id="outcome"></div>
+          <h1 id="verdict"></h1>
+          <p id="reason"></p>
+          <div id="summary"></div>
+          <button class="test" data-action="reset">Rematch <kbd>R</kbd></button>
+          <button class="leave" data-action="configure">Change setup</button>
+          <button class="leave" data-action="duel">Proving grounds <kbd>V</kbd></button>
+        </section>
+      </div>
       <section id="setup">
         <div class="row">
           <div class="label">Ballast setup</div>
@@ -117,7 +185,7 @@
               </tr>
               <tr>
                 <td>Look around</td>
-                <td>Drag</td>
+                <td id="drag">Drag</td>
                 <td>Right stick</td>
               </tr>
               <tr>
@@ -131,7 +199,7 @@
                 <td>Y</td>
               </tr>
               <tr>
-                <td>Reset</td>
+                <td id="reset-label">Reset</td>
                 <td>R</td>
                 <td>View</td>
               </tr>
@@ -140,12 +208,22 @@
                 <td>Esc</td>
                 <td>Menu</td>
               </tr>
-              <tr>
+              <tr class="combat-only">
+                <td>Fire</td>
+                <td>F / left click</td>
+                <td>Right bumper</td>
+              </tr>
+              <tr class="combat-only">
+                <td>Look / aim pivot</td>
+                <td>Q / E or right drag</td>
+                <td>Right stick</td>
+              </tr>
+              <tr class="practice-only">
                 <td>Change ballast &amp; reset</td>
                 <td>B</td>
                 <td>—</td>
               </tr>
-              <tr>
+              <tr class="practice-only">
                 <td>Start / cancel test</td>
                 <td>T</td>
                 <td>—</td>
@@ -157,11 +235,17 @@
               </tr>
             </tbody>
           </table>
-          <p>
+          <p class="practice-only">
             Drive straight for the braking markers. Turn left after the bridge for staggered bumps and the
             turning circle, or right for the slalom.
           </p>
+          <p class="combat-only">
+            Steer to aim a fixed gun. The pivot follows your view up to 15° either way. Below half integrity
+            the engine loses 45% of its torque.
+          </p>
           <button data-action="pause" class="test">Resume <kbd>Esc</kbd></button>
+          <button class="leave combat-only" data-action="configure">Change setup</button>
+          <button class="leave combat-only" data-action="duel">Proving grounds <kbd>V</kbd></button>
         </section>
       </div>
     </main>

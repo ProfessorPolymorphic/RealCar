@@ -6,9 +6,15 @@ Support standard gamepads and keyboard/mouse in the first driving build. Tune pr
 
 Press **H** for the control sheet. Drag to orbit temporarily in chase mode. Moving the mouse or right stick right looks right, and moving it down looks down. **C** or Y holds the orbit until you switch back. Middle-click or right stick click recenters. **R** or View resets the car. Focus loss or a controller disconnect pauses play. Release the sticks and pedals before resuming. The first 4% of each trigger and 9% of each stick axis count as neutral. The remaining travel is rescaled to full range. A manual reset in free drive preserves held keyboard controls.
 
-Use **B** or the ballast arrows to rebuild the car at the start. **T** starts or cancels the scripted test. **I** toggles the engineering display. These actions are available through the keyboard or HUD. Combat bindings below are reserved for later versions.
+Use **B** or the ballast arrows to rebuild the car at the start. **T** starts or cancels the scripted test. **I** toggles the engineering display. These actions are available through the keyboard or HUD.
 
-## Initial bindings to playtest
+## Solo duel
+
+Press **V** or gamepad X to switch modes. At setup, click a car and mount or use D-pad left/right for the car and up/down for the mount. Enter or A starts the round. **R** or View restarts it. To change equipment, choose **Change setup** while paused or after a result.
+
+Right-drag, **Q / E** or the right stick changes the view and requests pivot aim. The fixed gun follows only the car. Hold **F**, left click or the right bumper to fire. Ballast and trial shortcuts are inactive in the yard. Release held inputs after pausing. The browser tests use synthetic gamepad input. Physical controller tuning is still open.
+
+## Proposed bindings for expanded equipment
 
 | Action | Standard gamepad | Keyboard and mouse |
 | --- | --- | --- |

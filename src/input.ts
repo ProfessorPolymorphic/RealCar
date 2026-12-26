@@ -1,9 +1,24 @@
 import { idle, type DriverCommand } from './sim/drive.ts'
 import { dt } from './sim/spec.ts'
 
-export type Action = 'pause' | 'reset' | 'camera' | 'center' | 'previous' | 'next' | 'trial' | 'data' | 'help'
+export type Action =
+  | 'build'
+  | 'mount'
+  | 'duel'
+  | 'fight'
+  | 'pause'
+  | 'reset'
+  | 'camera'
+  | 'center'
+  | 'previous'
+  | 'next'
+  | 'trial'
+  | 'data'
+  | 'help'
 const shortcuts: Record<string, Action> = {
   Escape: 'pause',
+  KeyV: 'duel',
+  Enter: 'fight',
   KeyC: 'camera',
   KeyR: 'reset',
   KeyB: 'next',
@@ -20,6 +35,7 @@ const smooth = (from: number, to: number, rate: number) =>
 
 export function readPad(pad: Pick<Gamepad, 'buttons' | 'axes'>) {
   return {
+    fire: !!pad.buttons[5]?.pressed,
     steer: dead(pad.axes[0] ?? 0),
     throttle: trigger(pad.buttons[7]?.value ?? 0),
     brake: trigger(pad.buttons[6]?.value ?? 0),
@@ -32,17 +48,30 @@ export function readPad(pad: Pick<Gamepad, 'buttons' | 'axes'>) {
 export class Input {
   private keys = new Set<string>()
   private keyboard = { ...idle }
-  private gamepad = { ...idle, lookX: 0, lookY: 0 }
+  private gamepad = { ...idle, fire: false, lookX: 0, lookY: 0 }
   private padIndex?: number
   private previousButtons: boolean[] = []
   private waitForNeutral = false
   private dragging = false
+  private firing = false
+  combat = false
+  selecting = false
+
+  get connected() {
+    return this.padIndex !== undefined
+  }
+
+  get fire() {
+    return this.firing || this.keys.has('KeyF') || this.gamepad.fire
+  }
+
   dx = 0
   dy = 0
 
   constructor(canvas: HTMLCanvasElement, action: (key: Action) => void, suspend: () => void) {
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.code === 'Enter' && e.target instanceof HTMLButtonElement) return
       if (e.code === 'Space') e.preventDefault()
       if (e.repeat) return
       if (shortcuts[e.code]) action(shortcuts[e.code])
@@ -66,17 +95,22 @@ export class Input {
         action('center')
         return
       }
-      this.dragging = true
+      if (this.combat && e.button === 0) this.firing = true
+      else this.dragging = true
       canvas.setPointerCapture(e.pointerId)
     })
     canvas.addEventListener('pointermove', (e) => {
+      if (this.combat && canvas.hasPointerCapture(e.pointerId)) {
+        this.firing = !!(e.buttons & 1)
+        this.dragging = !!(e.buttons & 2)
+      }
       if (!this.dragging) return
       this.dx += e.movementX * 0.006
       this.dy += e.movementY * 0.004
     })
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       canvas.addEventListener(event, () => {
-        this.dragging = false
+        this.dragging = this.firing = false
       })
     }
     canvas.addEventListener('contextmenu', (e) => e.preventDefault())
@@ -85,13 +119,14 @@ export class Input {
   clear(keepKeys = false) {
     if (!keepKeys) this.keys.clear()
     this.keyboard = { ...idle }
-    this.gamepad = { ...idle, lookX: 0, lookY: 0 }
-    this.dragging = false
+    this.gamepad = { ...idle, fire: false, lookX: 0, lookY: 0 }
+    this.dragging = this.firing = false
     this.dx = this.dy = 0
     this.waitForNeutral = true
   }
 
   poll(action: (key: Action) => void, elapsed: number) {
+    if (this.combat) this.dx += (Number(this.keys.has('KeyE')) - Number(this.keys.has('KeyQ'))) * elapsed
     const pad = Array.from(navigator.getGamepads?.() ?? []).find(
       (p) =>
         p?.connected &&
@@ -99,7 +134,7 @@ export class Input {
         (this.padIndex === undefined || this.padIndex === p.index),
     )
     if (!pad) {
-      this.gamepad = { ...idle, lookX: 0, lookY: 0 }
+      this.gamepad = { ...idle, fire: false, lookX: 0, lookY: 0 }
       return
     }
     this.padIndex = pad.index
@@ -107,11 +142,14 @@ export class Input {
     if (this.waitForNeutral && !Object.values(values).some(Boolean)) this.waitForNeutral = false
     const buttons = pad.buttons.map((b) => b.pressed)
     const bindings: [number, Action][] = [
+      [2, 'duel'],
       [3, 'camera'],
       [9, 'pause'],
       [11, 'center'],
       [8, 'reset'],
     ]
+    if (this.selecting)
+      bindings.push([0, 'fight'], [14, 'build'], [15, 'build'], [12, 'mount'], [13, 'mount'])
     for (const [i, key] of bindings) if (buttons[i] && !this.previousButtons[i]) action(key)
     this.previousButtons = buttons
     if (this.waitForNeutral) return

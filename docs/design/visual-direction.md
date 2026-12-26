@@ -44,6 +44,6 @@ Use original modular models, shared physically based materials, normal maps for 
 
 ## Prototype assets
 
-The [Three.js scene](../../src/view) builds the No. 27, wheels, markings, industrial structures, sky and terrain from original geometry, generated textures and lettering. The concept PNGs stay in the documentation. The HUD uses original inline SVG icons.
+The [Three.js scene](../../src/view) builds the No. 27, wheels, markings, industrial structures, sky and terrain from original geometry, generated textures and lettering. The [duel yard](../../src/view/yard.ts) adds original procedural signs, containers, lights, gun hardware and impact effects. The red No. 84 shares the No. 27 geometry. The concept PNGs stay in the documentation. The HUD uses original inline SVG icons.
 
 Barlow and Barlow Condensed are by the [Barlow Project Authors](https://github.com/jpt/barlow), distributed through Fontsource under the SIL Open Font License 1.1. The [build](../../vite.config.ts) embeds both font licenses and the Three.js (MIT) and Rapier (Apache-2.0) notices in the HTML file.

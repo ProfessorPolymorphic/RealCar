@@ -96,23 +96,28 @@ export class Car {
 
 export type Pose = ReturnType<Car['snapshot']>
 
+export interface Layout {
+  readonly setups: readonly Setup[]
+  readonly walls: readonly (typeof barriers)[number][]
+}
+
 export class Grounds {
   readonly world = new R.World({ x: 0, y: -gravity, z: 0 })
   readonly cars: Car[]
   tick = 0
 
-  constructor(setup: Setup, count = 1) {
+  constructor(setup: Setup | Layout, count = 1) {
     this.world.timestep = dt
     this.world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0))
-    for (const b of [...bumps, ...barriers]) {
+    const { walls, setups } = typeof setup === 'string'
+      ? { walls: [...bumps, ...barriers], setups: Array<Setup>(count).fill(setup) }
+      : setup
+    for (const b of walls) {
       this.world.createCollider(
         R.ColliderDesc.cuboid(b.width / 2, b.height / 2, b.length / 2).setTranslation(b.x, b.height / 2, b.z),
       )
     }
-    this.cars = Array.from(
-      { length: count },
-      (_, i) => new Car(this.world, setup, (i - (count - 1) / 2) * 3.1),
-    )
+    this.cars = setups.map((id, i) => new Car(this.world, id, (i - (setups.length - 1) / 2) * 3.1))
   }
 
   /** Advance one tick. Power is the share of engine torque each car has left, full by default. */

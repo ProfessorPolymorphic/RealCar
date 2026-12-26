@@ -12,7 +12,7 @@ const orange = paint(0xff5a0a)
 const rust = paint(0x9d5234)
 const random = randomSource(471)
 
-function tower(g: T.Group, x: number, z: number) {
+export function tower(g: T.Group, x: number, z: number) {
   for (const s of [-1, 1])
     for (const t of [-1, 1]) {
       rod(g, steel, 0.17, [x + 2.5 * s, 0, z + 2.5 * t], [x + 1.9 * s, 11, z + 1.9 * t])
@@ -28,7 +28,7 @@ function tower(g: T.Group, x: number, z: number) {
   mesh(g, sign('27', 'transparent', '#ffecc4', 125), new T.PlaneGeometry(8.85, 2.79), x, 13.5, z + 2.96)
 }
 
-function hangar(g: T.Group, x: number, z: number) {
+export function hangar(g: T.Group, x: number, z: number) {
   const wall = paint(0xb6aea0)
   box(g, wall, 18, 6, 42, x, 3, z)
   box(g, steel, 19, 0.48, 43, x, 6.14, z)
@@ -219,5 +219,8 @@ export function course(scene: T.Scene) {
   const lines = new T.Group()
   markings(lines)
   batch(lines, false)
-  scene.add(g, lines)
+  const props = new T.Group()
+  props.add(g, lines)
+  scene.add(props)
+  return props
 }

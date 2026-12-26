@@ -6,6 +6,12 @@ AI uses the same station commands, equipment, reaction opportunities and physica
 
 Start in the duel yard with a few waypoints and a visible target. Approach, steer into a firing opportunity, disengage and rejoin. Detect limited progress while trying to move, reverse if clear, then replan. Test against a barrier, a disabled vehicle and a lost line of sight before adding dense cover.
 
+### Solo duel implementation
+
+The [pursuing driver](../../src/combat/pursuit.ts) checks line of sight through the physics world. It can look in any direction. After an initial delay it updates its steering and burst fire every eight ticks. It slows down to line up shots, turns to search when it loses sight and checks behind before reversing. Both players use the same driving and weapon commands. Dense cover, route planning and rollover recovery remain open.
+
+In the [yard tests](../../tests/combat/yard.test.ts), leave the player parked with a fixed gun and no input. The opponent knocks out the Bruiser in 558 ticks (9.30 s) and the Flanker in 448 ticks (7.47 s). A separate test holds a pivot about 9° right and fires from the parked Bruiser, then verifies that the same commands produce the same victory on rematch. These are regression checks for the current starts and tuning. Human playtesting is still needed.
+
 ## Expand in layers
 
 1. **Perception** supplies observations from sight, installed sensors and permitted team communication. Age out stale reports.
