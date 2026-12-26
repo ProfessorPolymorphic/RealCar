@@ -10,7 +10,6 @@ const glass = paint(0x162734, 0.56, 0.19)
 const chrome = paint(0xc2c4c5, 0.78, 0.26)
 const iron = paint(0x4a5053, 0.6, 0.4)
 const rubber = paint(0x202124)
-const red = new T.MeshStandardMaterial({ color: 0xbb0e00, emissive: 0xff1804, emissiveIntensity: 0.65 })
 const lamp = new T.MeshBasicMaterial({ color: 0xffedbd })
 
 function wheel() {
@@ -41,7 +40,7 @@ function wheel() {
   return g
 }
 
-function body() {
+function body(red: T.MeshStandardMaterial) {
   const g = new T.Group()
   const number = sign('27', 'transparent', '#fff8e4', 122)
   box(g, black, 1.59, 0.4, 4.37, 0, -0.046, 0)
@@ -172,7 +171,12 @@ function body() {
 }
 
 export class Coupe {
-  readonly root = body()
+  private readonly lamps = new T.MeshStandardMaterial({
+    color: 0xbb0e00,
+    emissive: 0xff1804,
+    emissiveIntensity: 0.65,
+  })
+  readonly root = body(this.lamps)
   private readonly tires = wheels.map(() => wheel())
   private readonly ballast = new T.Group()
   private readonly shade = new T.Mesh(
@@ -199,6 +203,7 @@ export class Coupe {
       rod(this.ballast, iron, 0.034, [side * 0.42, -0.08, 0.2], [side * 0.6, -0.58, 0.33])
     }
     batch(this.ballast)
+    this.configure('A')
     scene.add(this.root, this.shade)
   }
 
@@ -213,7 +218,7 @@ export class Coupe {
     this.root.quaternion.copy(a.rotation).slerp(new T.Quaternion().copy(b.rotation), t)
     this.shade.position.set(this.root.position.x, 0.012, this.root.position.z)
     this.shade.rotation.set(-Math.PI / 2, 0, new T.Euler().setFromQuaternion(this.root.quaternion, 'YXZ').y)
-    red.emissiveIntensity = brake ? 3 : 0.8
+    this.lamps.emissiveIntensity = brake ? 3 : 0.8
     const mix = T.MathUtils.lerp
     this.tires.forEach((wheel, i) => {
       const prev = a.wheels[i],

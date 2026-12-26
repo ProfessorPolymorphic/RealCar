@@ -3,6 +3,13 @@ import type { Pose } from '../sim/world.ts'
 import { Coupe } from './coupe.ts'
 import { course } from './course.ts'
 
+// Positive look input aims right and down. The orbiting eye moves left and up.
+export function chaseOffset(heading: number, lookRight: number, lookDown: number) {
+  const angle = heading - lookRight
+  const elev = 0.295 + lookDown
+  return new T.Vector3(Math.sin(angle) * Math.cos(elev), Math.sin(elev), Math.cos(angle) * Math.cos(elev))
+}
+
 export class View {
   private scene = new T.Scene()
   private sun = new T.DirectionalLight(0xffebcf, 2.65)
@@ -84,11 +91,9 @@ export class View {
         this.pitch *= Math.exp(-5 * elapsed)
       }
     }
-    const angle = this.heading + this.yaw
-    const elev = 0.295 + this.pitch
     const reach = 7.14 * Math.max(1, 1.24 / this.camera.aspect)
     this.camera.position
-      .set(Math.sin(angle) * Math.cos(elev), Math.sin(elev), Math.cos(angle) * Math.cos(elev))
+      .copy(chaseOffset(this.heading, this.yaw, this.pitch))
       .multiplyScalar(reach)
       .add(pos)
     this.camera.position.y = Math.max(0.69, this.camera.position.y)

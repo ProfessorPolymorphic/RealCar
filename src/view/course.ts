@@ -183,8 +183,15 @@ export function course(scene: T.Scene) {
 
   const g = new T.Group()
   for (const b of barriers) {
-    if (b.x === -31) tower(g, b.x, b.z)
-    if (b.x === 50) hangar(g, b.x, b.z)
+    if (b.x === -31) {
+      tower(g, b.x, b.z)
+      box(g, steel, b.width, b.height, b.length, b.x, b.height / 2, b.z)
+      continue
+    }
+    if (b.x === 50) {
+      hangar(g, b.x, b.z)
+      continue
+    }
     const along = b.length > b.width
     const length = Math.max(b.width, b.length)
     const count = length > 500 ? 1 : Math.ceil(length / 3)

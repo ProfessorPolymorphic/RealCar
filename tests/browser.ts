@@ -18,15 +18,48 @@ try {
   const press = (key: string) => page.keyboard.press(key)
   const read = (id: string) => page.locator('#' + id).innerText()
   await page.locator('main').waitFor()
+  // Keep a small resting signal on both triggers throughout startup, pause and reset.
+  await page.addInitScript(() => {
+    const buttons = Array.from({ length: 17 }, () => ({ value: 0.004, pressed: false }))
+    const pad = { buttons, axes: [0, 0, 0, 0], index: 0, connected: true, mapping: 'standard' }
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [pad] })
+  })
+  const pedal = (index: number, value: number) =>
+    page.evaluate(
+      ([i, v]) => {
+        const button = navigator.getGamepads()[0]!.buttons[i]
+        Object.assign(button, { value: v })
+      },
+      [index, value],
+    )
   await page.reload()
   await page.locator('main').waitFor()
   await page.waitForFunction(() => document.getElementById('overlay')!.hidden)
+  await pedal(7, 1)
+  await page.waitForFunction(() => Number(document.querySelector('#speed')!.textContent) > 15, null, {
+    timeout: 5000,
+  })
+  await pedal(7, 0.004)
+  await press('r')
+  await page.waitForFunction(() => document.querySelector('#speed')!.textContent === '0')
   await page.keyboard.down('w')
   await page.waitForFunction(() => Number(document.querySelector('#speed')!.textContent) > 15)
   await page.keyboard.up('w')
   await press('Escape')
   await page.locator('#overlay').waitFor()
+  await press('h')
+  assert.equal(await page.locator('#overlay h1').textContent(), 'Controls')
   await press('Escape')
+  await press('r')
+  await page.waitForFunction(() => document.querySelector('#speed')!.textContent === '0')
+  await pedal(6, 1)
+  await page.waitForFunction(() => document.querySelector('#gear')!.textContent === 'R', null, {
+    timeout: 5000,
+  })
+  await pedal(6, 0.004)
+  await page.keyboard.down('Space')
+  await page.waitForFunction(() => document.querySelector('#brakes')!.textContent === 'Brake')
+  await page.keyboard.up('Space')
   await press('r')
   await press('c')
   await page.waitForFunction(() => document.querySelector('#camera')!.textContent === 'Orbit')

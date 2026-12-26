@@ -23,10 +23,10 @@ export class Drive {
   update(cmd: DriverCommand, speed: number) {
     const throttle = limit(cmd.throttle)
     const brake = limit(cmd.brake)
-    if (throttle || !brake) this.stopped = 0
-    else if (Math.abs(speed) < 0.25) this.stopped += dt
+    if (throttle < 0.05 && brake >= 0.05 && Math.abs(speed) < 0.25) this.stopped += dt
+    else this.stopped = 0
     if (this.stopped >= 0.35) this.gear = -1
-    if (this.gear < 0 && throttle && speed > -0.25) this.gear = 1
+    if (this.gear < 0 && throttle >= 0.05 && speed > -0.25) this.gear = 1
 
     this.shiftTime = Math.max(0, this.shiftTime - dt)
     if (this.gear > 0 && !this.shiftTime) {
@@ -41,7 +41,7 @@ export class Drive {
     const gas = reverse ? brake : throttle
     const pedal = reverse ? throttle : brake
     const curve = 475 - 0.000017 * (this.rpm - 3950) ** 2
-    this.torque = this.shiftTime || pedal || this.rpm > 6600 || (reverse && speed < -12) ? 0 : curve * gas
+    this.torque = this.shiftTime || pedal >= 0.05 || this.rpm > 6600 || (reverse && speed < -12) ? 0 : curve * gas
     const force = (this.torque * ratio * 3.55 * 0.88) / radius
     const lock = 0.53 / (1 + (speed / 15) ** 2)
     const target = limit(cmd.steer, -1) * lock

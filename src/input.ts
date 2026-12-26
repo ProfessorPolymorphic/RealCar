@@ -12,6 +12,8 @@ const shortcuts: Record<string, Action> = {
   KeyI: 'data',
 }
 const dead = (x: number) => Math.sign(x) * Math.max(0, (Math.abs(x) - 0.09) / 0.91)
+// Normalize before checking for neutral so a noisy released pedal cannot lock out the pad.
+const trigger = (value: number) => Math.min(1, Math.max(0, (value - 0.04) / 0.96))
 const strongest = (a: number, b: number) => (Math.abs(a) > Math.abs(b) ? a : b)
 const smooth = (from: number, to: number, rate: number) =>
   from + Math.max(-rate * dt, Math.min(rate * dt, to - from))
@@ -19,8 +21,8 @@ const smooth = (from: number, to: number, rate: number) =>
 export function readPad(pad: Pick<Gamepad, 'buttons' | 'axes'>) {
   return {
     steer: dead(pad.axes[0] ?? 0),
-    throttle: pad.buttons[7]?.value ?? 0,
-    brake: pad.buttons[6]?.value ?? 0,
+    throttle: trigger(pad.buttons[7]?.value ?? 0),
+    brake: trigger(pad.buttons[6]?.value ?? 0),
     handbrake: !!pad.buttons[0]?.pressed,
     lookX: dead(pad.axes[2] ?? 0),
     lookY: dead(pad.axes[3] ?? 0),
@@ -72,14 +74,16 @@ export class Input {
       this.dx += e.movementX * 0.006
       this.dy += e.movementY * 0.004
     })
-    canvas.addEventListener('lostpointercapture', () => {
-      this.dragging = false
-    })
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(event, () => {
+        this.dragging = false
+      })
+    }
     canvas.addEventListener('contextmenu', (e) => e.preventDefault())
   }
 
-  clear() {
-    this.keys.clear()
+  clear(keepKeys = false) {
+    if (!keepKeys) this.keys.clear()
     this.keyboard = { ...idle }
     this.gamepad = { ...idle, lookX: 0, lookY: 0 }
     this.dragging = false

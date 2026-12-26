@@ -52,6 +52,7 @@ async function start() {
     braking = false,
     last = 0,
     alpha = 0
+  let helpOpen = false
   let trial: Trial | undefined
   const results: Result[] = []
   const input = new Input(scene, action, () => pause(true))
@@ -59,12 +60,13 @@ async function start() {
   function pause(value: boolean, help = false) {
     input.clear()
     paused = value
+    helpOpen = value && help
     el('overlay').hidden = !paused
     el('overlay').querySelector('h1')!.textContent = help ? 'Controls' : 'Paused'
     last = 0
   }
 
-  function reset(test = false) {
+  function reset(test = false, keepKeys = false) {
     grounds?.free()
     grounds = new Grounds(setup)
     clock = new FixedClock()
@@ -74,7 +76,7 @@ async function start() {
     view.coupe.configure(setup)
     view.center(true)
     view.render(previous, current, 0, 0, 0, 0, false)
-    input.clear()
+    input.clear(keepKeys)
     braking = false
     last = alpha = 0
     show('preset', setup)
@@ -91,7 +93,8 @@ async function start() {
   }
 
   function action(key: Action | 'results') {
-    if (key === 'pause' || key === 'help') return pause(!paused, key === 'help')
+    if (key === 'pause') return pause(!paused)
+    if (key === 'help') return pause(!paused || !helpOpen, true)
     if (paused) return
     switch (key) {
       case 'previous':
@@ -100,7 +103,7 @@ async function start() {
         reset()
         break
       case 'reset':
-        reset()
+        reset(false, !trial)
         break
       case 'center':
         view.center()
@@ -130,10 +133,10 @@ async function start() {
 
   function update() {
     const cmd = trial?.command() ?? input.command()
-    braking = cmd.handbrake || (current.gear < 0 ? cmd.throttle > 0 : cmd.brake > 0)
     grounds.step([cmd])
     previous = current
     current = grounds.cars[0].snapshot()
+    braking = cmd.handbrake || (current.gear < 0 ? cmd.throttle > 0 : cmd.brake > 0)
     trial?.observe(current)
     if (trial?.result) {
       results.push(trial.result)
@@ -192,7 +195,7 @@ async function start() {
       show('speed', Math.round(Math.abs(current.speed) * 3.6))
       show('rpm', Math.round(current.rpm))
       show('gear', current.gear < 0 ? 'R' : current.gear)
-      show('brakes', braking && current.gear > 0 ? 'Brake' : 'Auto')
+      show('brakes', braking ? 'Brake' : 'Auto')
       show('camera', view.orbit ? 'Orbit' : 'Chase')
       if (trial) show('notice', setup + '  /  ' + trial.phase)
       revs.forEach((v, i) => v.classList.toggle('on', i < current.rpm / 250))
