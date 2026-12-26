@@ -1,6 +1,12 @@
 # RealCar changelog
 
-## Unreleased — Design review
+## Unreleased — The Proving Grounds
+
+- Added a standalone desktop browser build with a rear-drive coupe, a marked course, standard gamepad and keyboard/mouse input, chase and orbit cameras, reset and pause.
+- Added four [ballast setups and measured trials](docs/design/proving-grounds.md#first-measurements), live suspension telemetry, headless replay checks and [graphics benchmarks](docs/design/performance-targets.md).
+- Recorded the toolchain, offline build and checks in the [README](README.md).
+
+## Design review
 
 - Adopted the [versioned roadmap](docs/roadmap.md), including a first duel before the garage editor and local play before networked competition.
 - Recorded decisions on controls, construction, physics, equipment, crew, competition and offline play. Added architecture guidance, review summaries and a benchmark plan.

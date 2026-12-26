@@ -31,3 +31,30 @@ Reset tires, starting pose, gear, surface and aids between trials. Record accele
 Give players speed, RPM, weight distribution and before/after runs. Add development overlays for wheel loads, compression, slip, center of mass, force vectors, torque, tick time and frame time. Restrict diagnostics in competition according to the rules.
 
 Finish the [wheel stress tests](../systems/vehicle-physics.md) and [graphics benchmarks](performance-targets.md). Note unresolved controller or hardware issues before expanding scope.
+
+## First measurements
+
+Build `0.1.0-dev.1` uses Rapier 3D compat 0.21.0 at 60 ticks/s. The [preset](../../src/sim/spec.ts) combines a 1,190 kg shell and running gear, 235 kg engine and 75 kg driver. Rapier combines cuboid mass properties and offsets separately from the collision hull. The 250 kg test mass sits 1.20 m ahead of or behind the axle midpoint. D raises it 0.92 m above C. Spring and damper rates stay fixed across setups.
+
+Press **T** to start the [trial](../../src/sim/trial.ts) from a fresh world. Allow three seconds for the springs to settle. The controller applies full throttle to the first tick at or above 50 km/h, brakes to below 0.1 m/s, accelerates to 10 m/s, then coasts at 55% right steering for three seconds and brakes again. The radius fits the three positions at one-second intervals in the turn. Roll is the peak absolute tilt in that turn. The 60 Hz threshold introduces small speed differences at brake onset.
+
+| Setup | Front / rear compression | 0–50 km/h | Stop | Turn radius | Peak roll |
+| --- | --- | --- | --- | --- | --- |
+| A · Stock | 100 / 84 mm | 1.87 s | 9.04 m | 12.75 m | 0.43° |
+| B · Front | 130 / 85 mm | 2.18 s | 10.62 m | 13.06 m | 0.53° |
+| C · Rear | 101 / 115 mm | 2.18 s | 10.62 m | 12.67 m | 0.46° |
+| D · Raised rear | 101 / 115 mm | 2.18 s | 10.61 m | 12.68 m | 0.55° |
+
+The front load increases settling compression by about 30 mm. Moving it aft tightens the measured turn by 0.39 m. Raising it changes roll with little change in static compression. These numbers characterize the prototype, including its simplified brakes and raycast tires.
+
+The [headless tests](../../tests/grounds.test.ts) record the front-ballast commands by tick. At simulated 30 and 144 Hz they require identical snapshots and event ticks in the same runtime. The [browser test](../../tests/browser.ts) runs A and B with Chrome offline. The [graphics runs](performance-targets.md) cover a separate straight-line route at two display rates. Cross-platform determinism is unverified.
+
+### Wheel probes
+
+Run `npm test -- --reporter=verbose --silent=false tests/stress.test.ts` for the three-second probes. After settling, the stock car crept 0.096 m on a 5° grade with the handbrake applied. At 5 m/s the steering probe displaced the car 8.73 m right. Braking while turning from 12 m/s brought it to rest. The 80 mm staggered steps produced a peak reported wheel load of 8.21 kN with all four rays in contact.
+
+An off-center 5,900 N·s lateral impulse moved the body 2.07 m sideways. Moving the front-left ray out of reach left three contacts. The 50 km/h barrier probe saw a peak single-tick velocity change of 13.86 m/s and no pass-through. The lost-contact case approximates a missing wheel. The rectangular bumps test top contact, leaving sidewall contact with sharp curbs open.
+
+### Limits of this build
+
+Use **I** for static axle loads, center of mass relative to the body origin, wheel loads, compression, side force, estimated slip angle and timing. An asterisk marks lost contact. The controller supplies wheel rotation and suspension length. Slip is a yaw-plane estimate with a low-speed floor. Force-vector overlays, a visible driver, audio, physical gamepad tuning and broader hardware checks remain open. The cones, flags and light poles are visual guides. Collision geometry covers the ground, bumps, barriers and building bases.

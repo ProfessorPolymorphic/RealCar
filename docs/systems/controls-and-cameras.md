@@ -2,6 +2,12 @@
 
 Support standard gamepads and keyboard/mouse in the first driving build. Tune proportional steering and pedals on a physical controller. Verify Xbox-style and PlayStation devices where available. Browser mappings can vary.
 
+## Driving prototype
+
+Press **H** for the control sheet. Drag to orbit temporarily in chase mode. **C** or Y holds the orbit until you switch back. Middle-click or right stick click recenters. **R** or View resets the car. Focus loss or a controller disconnect pauses play. Release the sticks and pedals before resuming.
+
+Use **B** or the ballast arrows to rebuild the car at the start. **T** starts or cancels the scripted test. **I** toggles the engineering display. These actions are available through the keyboard or HUD. Combat bindings below are reserved for later versions.
+
 ## Initial bindings to playtest
 
 | Action | Standard gamepad | Keyboard and mouse |

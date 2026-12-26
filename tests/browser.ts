@@ -1,0 +1,56 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { pathToFileURL } from 'node:url'
+
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  console.log('Chrome', browser.version())
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, offline: true })
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url())) errors.push(request.url())
+  })
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text())
+  })
+  await page.goto(pathToFileURL('dist/index.html').href)
+  const press = (key: string) => page.keyboard.press(key)
+  const read = (id: string) => page.locator('#' + id).innerText()
+  await page.locator('main').waitFor()
+  await page.reload()
+  await page.locator('main').waitFor()
+  await page.waitForFunction(() => document.getElementById('overlay')!.hidden)
+  await page.keyboard.down('w')
+  await page.waitForFunction(() => Number(document.querySelector('#speed')!.textContent) > 15)
+  await page.keyboard.up('w')
+  await press('Escape')
+  await page.locator('#overlay').waitFor()
+  await press('Escape')
+  await press('r')
+  await press('c')
+  await page.waitForFunction(() => document.querySelector('#camera')!.textContent === 'Orbit')
+  await page.mouse.move(550, 300)
+  await page.mouse.down()
+  await page.mouse.move(820, 330)
+  await page.mouse.up()
+  await page.mouse.click(820, 330, { button: 'middle' })
+  await page.waitForFunction(() => document.querySelector('#camera')!.textContent === 'Chase')
+  await press('i')
+  await page.waitForFunction(() => document.querySelector('pre')!.textContent?.includes('Torque'))
+  await press('i')
+  for (const id of ['A', 'B']) {
+    if (id === 'B') await page.getByRole('button', { name: 'Next ballast setup' }).click()
+    assert.equal(await read('preset'), id)
+    await press('t')
+    await page.locator('#results').waitFor({ timeout: 45000 })
+    const result = await read('results')
+    console.log(result)
+    assert.match(result, /1\.87 s/)
+    if (id === 'B') assert.match(result, /2\.18 s/)
+  }
+  assert.deepEqual(errors, [])
+  console.log('Offline reload, controls and trial comparison passed.')
+} finally {
+  await browser.close()
+}

@@ -2,9 +2,9 @@
 
 [RealCar](../README.md) · [Architecture](architecture.md) · [Roadmap](roadmap.md)
 
-## Proposed stack
+## Driving prototype stack
 
-Start with **TypeScript, Vite, Three.js and Rapier**. The first build will run locally in a desktop browser. These are proposed choices for the driving prototype. No dependencies or versions are pinned yet.
+The first local build uses **TypeScript, Vite, Three.js and Rapier**. See the [README](../README.md) for commands and [package.json](../package.json) for exact versions. Vite inlines the app, fonts and Rapier's WebAssembly into one file. The table also covers planned modeling and audio tools.
 
 | Technology | Job in RealCar | Reason for choosing it |
 | --- | --- | --- |
@@ -18,9 +18,9 @@ Start with **TypeScript, Vite, Three.js and Rapier**. The first build will run l
 | [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) | Spatial engines, skids, impacts and weapons | Engine pitch can follow RPM and tire noise can follow slip. Start audio on a player gesture. |
 | [Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API) | Analog sticks, triggers and local controllers | Normalize devices into the same commands as keyboard and mouse. |
 
-## Supporting tools to evaluate
+## Supporting tools
 
-Use [Vitest](https://vitest.dev/) for parts and simulation tests, [Playwright](https://playwright.dev/) for browser loading and integration checks, and [lil-gui](https://lil-gui.georgealways.com/) for development tuning. Test physical controllers separately. These are candidates and no packages have been installed.
+The project uses [Vitest](https://vitest.dev/) for input and simulation tests and [Playwright](https://playwright.dev/) for offline browser checks and timing runs. Physical controllers still need testing.
 
 For connected play, evaluate Node.js hosting the same simulation, WebSockets and compact binary snapshots. Consider PostgreSQL if persistent online competitions need it. Keep these choices provisional until the [network tests](systems/multiplayer.md) justify them.
 

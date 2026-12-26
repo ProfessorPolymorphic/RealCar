@@ -12,7 +12,9 @@ Start with one rigid chassis and four independent raycast wheels. Keep Rapier fo
 - Evaluate longitudinal slip, slip angle and combined grip under braking or acceleration on different surfaces. Apply brake, steering and tire failures where they occur.
 - Feed collision impulses and recoil through their physical locations. A force away from the center of mass should also affect rotation.
 
-## Decide whether to keep the stock wheels
+## Stock wheel evaluation
+
+Keep the stock Rapier controller for the flat driving test. The [first measurements](../design/proving-grounds.md#first-measurements) resolve the load and roll differences. The parked slope probe still shows creep. Revisit holding torque and single-ray contact before adding grades or relying on wheel side contact. The prototype estimates lateral slip at the ground point. Longitudinal tire slip and combined grip need separate validation.
 
 During v0.1 test a parked car on a slope, low-speed steering, braking in a turn, curbs, a sideways blow, a raised center of mass and a simulated lost tire. Include a repeatable 50 km/h barrier run. Record contact flags, loads, slip, body pose and unexpected impulses.
 

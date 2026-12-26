@@ -1,6 +1,6 @@
 # Design decisions
 
-These are agreed directions. Implementation and measurements are pending. Numerical examples and default mappings can change with testing.
+These are agreed directions. The [first driving build](design/proving-grounds.md#first-measurements) tests the handling and offline decisions. Numerical examples and default mappings can change with testing.
 
 | # | Decision | Consequence |
 | --- | --- | --- |
