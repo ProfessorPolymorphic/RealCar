@@ -1,11 +1,11 @@
 import R from '@dimforge/rapier3d-compat'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { crippledMobility, placeholderProtection, type Protection } from '../../src/combat/damage.ts'
 import type { Loadout, Pair, Side } from '../../src/combat/duel.ts'
 import { castShot, Match, range, type CrewCommand, type Start } from '../../src/combat/match.ts'
 import { toBody, type Vec3 } from '../../src/combat/math.ts'
-import { fixedBracket, limitedPivot, placeholderGun } from '../../src/combat/weapon.ts'
-import { idle, type DriverCommand } from '../../src/sim/drive.ts'
+import { fixedBracket, limitedPivot, placeholderGun, Weapon } from '../../src/combat/weapon.ts'
+import { Drive, idle, type DriverCommand } from '../../src/sim/drive.ts'
 import { Grounds } from '../../src/sim/world.ts'
 import { degrees, vec } from './arena.ts'
 
@@ -96,6 +96,25 @@ describe('shots in the physics world', () => {
     expect(reports).toMatchObject([{ target: 1, face: 'front' }])
   })
 
+  it.each([-1.2, -1.5])('strike the side a barrel pokes through, mounted at z = %d', (z) => {
+    // Parked side by side with 13 cm between them and the gun angled 30 degrees right.
+    const loadout: Loadout = { ...car(), mount: fixedBracket(vec(0.9, 0.1, z), degrees(30)) }
+    const beside: Pair<Start> = [shooter, { x: 102.05, z: 100, heading: 0 }]
+    const { impacts, reports } = settled(beside, [loadout, car()]).step([shooting, parked])
+    expect(reports).toMatchObject([{ target: 1, face: 'left' }])
+    expect(impacts[0].point.x).toBeCloseTo(101.09, 2)
+  })
+
+  it('stop at a barrier even when the muzzle reaches past it', () => {
+    const across: Pair<Start> = [
+      { x: 4.4, z: -6, heading: degrees(-90) }, { x: 14, z: -6, heading: degrees(-90) },
+    ]
+    const { impacts, reports } = settled(across, [car(vec(0, 0.1, -2.2)), car()]).step([shooting, parked])
+    expect(impacts[0].shot.origin.x).toBeGreaterThan(7.275)
+    expect(impacts[0]).toMatchObject({ struck: 'scenery', point: { x: expect.closeTo(6.725, 2) } })
+    expect(reports).toHaveLength(0)
+  })
+
   it('stop at a barrier and clear it from a higher mount', () => {
     // The lane barrier at x = 7 is 0.85 m tall.
     const across: Pair<Start> = [
@@ -110,43 +129,109 @@ describe('shots in the physics world', () => {
 
   it('end at maximum range when nothing is in the way', () => {
     const { grounds } = settled(facing(0))
-    const shot = { id: 0, shooter: 0, origin: vec(100, 2, 100), direction: vec(0, 1, 0) } as const
+    const shot = { id: 0, shooter: 0, origin: vec(100, 2, 100), direction: vec(0, 1, 0), barrel: 1 } as const
     expect(castShot(grounds, shot)).toEqual({ impact: { shot, point: vec(100, 2 + range, 100), struck: null }, hit: null })
   })
 })
 
+describe('match setup and tick', () => {
+  it('fires and resolves against the poses from this tick', () => {
+    const match = settled(facing(0, 85))
+    const fire = vi.spyOn(match.duel, 'fire')
+    const resolve = vi.spyOn(match.duel, 'resolve')
+    for (let i = 0; i < 60; i++) {
+      match.step([shooting, crew({ throttle: 1, steer: 1 })])
+      expect(fire.mock.lastCall![1]).toEqual(match.poses())
+      expect(resolve.mock.lastCall![1]).toEqual(match.poses())
+    }
+  })
+
+  it.each([{ x: NaN }, { z: Infinity }, { heading: NaN }])('rejects a start with %o', (bad) => {
+    expect(() => new Match([car(), car()], [shooter, { ...shooter, ...bad }], 60)).toThrow(RangeError)
+  })
+})
+
 describe('mobility', () => {
-  const launch = (power?: number) => {
+  function single() {
     const grounds = new Grounds('A')
     open.push(() => grounds.free())
     for (let i = 0; i < 120; i++) grounds.step([idle])
-    let ticks = 0
-    while (grounds.cars[0].speed < 50 / 3.6 && ticks < 600) {
-      grounds.step([{ ...idle, throttle: 1 }], power === undefined ? [] : [power])
-      ticks++
-    }
-    return ticks / 60
+    return grounds
   }
+  /** Ticks until the condition holds. Fails instead of hanging if it never does. */
+  function until(done: () => boolean, step: () => void, most: number) {
+    let ticks = 0
+    while (!done()) {
+      if (++ticks > most) throw new Error(`Not reached within ${most} ticks`)
+      step()
+    }
+    return ticks
+  }
+  const full: DriverCommand = { ...idle, throttle: 1 }
 
   it('slows a crippled car and leaves a healthy one unchanged', () => {
+    const launch = (power?: number) => {
+      const grounds = single()
+      const ticks = until(() => grounds.cars[0].speed >= 50 / 3.6,
+        () => grounds.step([full], power === undefined ? [] : [power]), 600)
+      return ticks / 60
+    }
     const stock = launch()
     expect(launch(1)).toBe(stock)
     expect(stock).toBeCloseTo(2.02, 1)
     expect(launch(crippledMobility)).toBeCloseTo(3.4, 1)
   })
 
-  it('lets a wreck coast to a stop even with the throttle held', () => {
+  it('still shifts up when crippled', () => {
+    const grounds = single()
+    until(() => grounds.cars[0].drive.gear === 2, () => grounds.step([full], [crippledMobility]), 600)
+  })
+
+  it('lets a wreck coast to rest even with the throttle held', () => {
     const roll = (throttle: number) => {
-      const grounds = new Grounds('A')
-      open.push(() => grounds.free())
-      for (let i = 0; i < 120; i++) grounds.step([idle])
-      while (grounds.cars[0].speed < 15) grounds.step([{ ...idle, throttle: 1 }])
-      for (let i = 0; i < 300; i++) grounds.step([{ ...idle, throttle }], [0])
-      expect(grounds.cars[0].drive.torque).toBe(0)
-      return grounds.cars[0].speed
+      const grounds = single()
+      const [wreck] = grounds.cars
+      until(() => wreck.speed >= 15, () => grounds.step([full]), 600)
+      const ticks = until(() => wreck.speed < 0.01, () => grounds.step([{ ...idle, throttle }], [0]), 4000)
+      expect(wreck.drive.torque).toBe(0)
+      return ticks
     }
     expect(roll(1)).toBe(roll(0))
-    expect(roll(1)).toBeLessThan(13)
+  })
+
+  it('scales reverse drive but not the brakes', () => {
+    const reversing = (power: number, command: Partial<DriverCommand>) => {
+      const drive = new Drive()
+      for (let i = 0; i < 30; i++) drive.update({ ...idle, brake: 1 }, 0)
+      expect(drive.gear).toBe(-1)
+      return drive.update({ ...idle, ...command }, -5, power)
+    }
+    const back = (power: number) => reversing(power, { brake: 1 }).force
+    expect(back(1)).toBeLessThan(-5000)
+    expect(back(crippledMobility)).toBeCloseTo(back(1) * crippledMobility, 6)
+    expect(back(0)).toBeCloseTo(0, 9)
+    for (const power of [0, crippledMobility, 1]) {
+      expect(reversing(power, { throttle: 1, handbrake: true })).toMatchObject({ pedal: 1, handbrake: true })
+    }
+  })
+
+  it.each([[2, 1], [-1, 0], [NaN, 0]])('treats a power of %d as %d', (given, used) => {
+    const force = (power: number) => new Drive().update(full, 5, power).force
+    expect(force(given)).toBe(force(used))
+  })
+
+  it('tilts a fixed gun as the body pitches', () => {
+    // The probe behind the table in weapons-and-targeting.md: settle for 2 s, full throttle
+    // for 2.5 s, then full braking down to 1 m/s and release. Sampled every tick after settling.
+    const grounds = single()
+    const gun = new Weapon(fixedBracket(nose), placeholderGun)
+    const tilt: number[] = []
+    for (let i = 0; i < 300; i++) {
+      grounds.step([i < 150 ? full : { ...idle, brake: grounds.cars[0].speed > 1 ? 1 : 0 }])
+      tilt.push((Math.asin(gun.muzzle(grounds.cars[0].snapshot()).direction.y) * 180) / Math.PI)
+    }
+    expect(Math.min(...tilt)).toBeCloseTo(-2.16, 1)
+    expect(Math.max(...tilt)).toBeCloseTo(0.91, 1)
   })
 
   it('reaches the drivetrain from damage taken in the match', () => {
@@ -159,7 +244,7 @@ describe('mobility', () => {
     expect(match.duel.mobility(1)).toBe(crippledMobility)
     match.step([parked, go])
     expect(torque() / healthy).toBeCloseTo(crippledMobility, 1)
-    while (!match.duel.result) match.step([shooting, go])
+    until(() => match.duel.result !== null, () => match.step([shooting, go]), 60)
     match.step([parked, go])
     expect(torque()).toBe(0)
   })

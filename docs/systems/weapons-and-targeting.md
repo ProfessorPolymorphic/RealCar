@@ -21,13 +21,15 @@ Start with a fixed machine gun. Compare the same weapon on a limited pivot, init
 
 The [duel rules](../../src/combat/duel.ts) cover the fixed bracket, the 30° pivot, directional armor, one mobility penalty and match results. They have no physics or browser dependency. [Match](../../src/combat/match.ts) connects them to two cars in the driving simulation. Nothing on screen uses it yet.
 
-Each tick drives both cars, fires from their new positions, casts the shots through Rapier, then applies damage. Shots ignore the shooter's own hull and stop at walls. They reach their target within the tick. Mobility scales engine torque on the next tick, and a destroyed car coasts even with the throttle held.
+Each tick drives both cars, fires from their new positions, casts the shots through Rapier, then applies damage. Shots ignore the shooter's own hull. Each cast starts at the gun's pivot, so a barrel cannot poke through a wall or past the other car's armor. They reach their target within the tick. Mobility scales engine torque on the next tick, and a destroyed car coasts even with the throttle held.
 
 | Check on stock cars | Result |
 | --- | --- |
 | 0–50 km/h, healthy | 2.02 s |
 | 0–50 km/h, crippled to 55% torque | 3.40 s |
 | Fixed gun tilt over full acceleration and braking | −2.2° to +0.9°, or 0.75 m low to 0.32 m high at 20 m |
+
+For the tilt probe, settle for 2 s, hold full throttle for 2.5 s, then brake fully to 1 m/s and release. Sample every tick after settling. Run all three checks with `npm test -- tests/combat/match.test.ts`.
 
 Damage, armor, fire rate, traverse speed, range and mobility values are untuned placeholders. Shots pass through wheels, which have no collision shape. Elevation control and armor mass are not modeled.
 

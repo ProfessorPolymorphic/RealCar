@@ -2,10 +2,10 @@ import R from '@dimforge/rapier3d-compat'
 import type { DriverCommand } from '../sim/drive.ts'
 import { Grounds, type Pose } from '../sim/world.ts'
 import { Duel, type Hit, type HitReport, type Loadout, type Pair, type Shot } from './duel.ts'
-import { add, scale, type Vec3 } from './math.ts'
+import { add, check, scale, type Vec3 } from './math.ts'
 import type { GunnerCommand } from './weapon.ts'
 
-/** Longest shot in meters. An untuned placeholder until weapons have their own range. */
+/** Longest shot in meters, measured from the muzzle. An untuned placeholder until weapons have their own range. */
 export const range = 300
 
 export interface CrewCommand {
@@ -27,20 +27,24 @@ export interface Impact {
   readonly struck: 'car' | 'scenery' | null
 }
 
-/** Find what a shot reaches first. Walls and wrecks in the way stop it. */
+/**
+ * Find what a shot reaches first. The cast starts at the pivot, because a barrel can poke
+ * through a thin wall or into the other car. An impact can therefore be behind the muzzle.
+ */
 export function castShot(grounds: Grounds, shot: Shot): { impact: Impact; hit: Hit | null } {
-  const { origin, direction, shooter, id } = shot
+  const { origin, direction, barrel, shooter, id } = shot
+  const pivot = add(origin, scale(direction, -barrel))
   const contact = grounds.world.castRayAndGetNormal(
-    new R.Ray(origin, direction),
-    range,
+    new R.Ray(pivot, direction),
+    barrel + range,
     true,
     R.QueryFilterFlags.EXCLUDE_SENSORS,
     undefined,
     undefined,
-    // The muzzle can sit inside the shooter's own hull.
+    // The gun can sit inside the shooter's own hull.
     grounds.cars[shooter].body,
   )
-  const point = add(origin, scale(direction, contact?.timeOfImpact ?? range))
+  const point = add(pivot, scale(direction, contact?.timeOfImpact ?? barrel + range))
   const target = grounds.cars[shooter === 0 ? 1 : 0].body
   const struck = !contact ? null : contact.collider.parent()?.handle === target.handle ? 'car' : 'scenery'
   return {
@@ -57,6 +61,8 @@ export class Match {
 
   constructor(loadouts: Pair<Loadout>, starts: Pair<Start>, seconds: number) {
     this.duel = new Duel(loadouts, seconds)
+    const placed = starts.every(({ x, z, heading }) => [x, z, heading].every(Number.isFinite))
+    check(placed, 'start position and heading must be finite')
     this.starts = starts
     this.world = this.spawn()
   }
