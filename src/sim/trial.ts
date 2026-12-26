@@ -97,7 +97,7 @@ export class Trial {
         break
       case 'Turn': {
         const { x, y, z, w } = p.rotation
-        m.roll = Math.max(m.roll, Math.abs(Math.asin(2 * (x * y + w * z))))
+        m.roll = Math.max(m.roll, Math.abs(Math.asin(Math.max(-1, Math.min(1, 2 * (x * y + w * z))))))
         if (this.ticks % 60 === 0) this.points.push(p.position)
         if (this.ticks === 180) {
           m.radius = circumradius(this.points[0], this.points[1], this.points[2])

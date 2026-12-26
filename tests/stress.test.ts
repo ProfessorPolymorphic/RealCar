@@ -10,7 +10,7 @@ beforeAll(async () => {
 
 const cases = ['slope', 'turn', 'braking', 'bumps', 'side', 'lost', 'barrier'] as const
 
-test.each(cases)('stock wheel probe — %s', (scenario) => {
+test.each(cases)('wheel probe — %s', (scenario) => {
   const g = new Grounds('A')
   try {
     const car = g.cars[0],

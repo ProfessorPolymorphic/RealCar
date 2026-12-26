@@ -34,3 +34,16 @@ Run `npm run build` then `npm run benchmark`. The [script](../../tests/benchmark
 Every car finished at Z = −125.248825 m with zero discarded simulation time. Multi-tick frames include the warm-up boundary and normal scheduling near the tick interval. Tick time includes commands, physics and snapshots. Frame intervals come from animation callbacks. Chrome's coarse JS heap counter reported zero change over each short run. GPU duration and long-term memory growth were not measured.
 
 This is one pass per scenario with a browser frame cap. The variation in tick costs needs repeated samples. Interactive split-screen, collisions under load, effects, physical controllers, Windows and other GPUs remain untested.
+
+## Contact force benchmark
+
+Build `0.1.0-dev.2` used the same machine, power mode, browser, resolution, graphics settings and route as the [first benchmark](#first-benchmark). This pass includes the [revised tire forces](../systems/vehicle-physics.md#stock-wheel-evaluation).
+
+| Run | Cars | Views | Median / p95 / p99 ms | Mean FPS | Mean tick ms | Multi-tick frames |
+| --- | --- | --- | --- | --- | --- | --- |
+| Solo | 1 | 1 | 16.7 / 16.8 / 16.8 | 60.0 | 0.40 | 5 |
+| Half-rate | 1 | 1 | 33.3 / 33.4 / 33.5 | 29.9 | 0.24 | 208 |
+| Fleet | 4 | 1 | 16.7 / 16.7 / 16.8 | 60.0 | 0.42 | 0 |
+| Quad | 4 | 4 | 16.7 / 16.7 / 16.8 | 60.0 | 0.22 | 29 |
+
+Every car finished at Z = −121.682030 m. No simulation time was dropped. The coarse heap counter reported zero change. The higher solo tick cost (0.40 ms vs 0.23 ms) warrants repeat sampling before attributing the difference to tire calculations. The same measurement limits apply.

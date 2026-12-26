@@ -6,6 +6,7 @@ export class FixedClock {
   catchups = 0
 
   advance(elapsed: number, step: () => void) {
+    elapsed = Math.max(0, elapsed)
     const budget = 6 * dt
     this.dropped += Math.max(0, elapsed - budget)
     this.remaining += Math.min(elapsed, budget)

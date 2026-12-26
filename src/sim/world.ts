@@ -1,3 +1,4 @@
+import { maxLoad, applyTireForces } from './tires.ts'
 import R from '@dimforge/rapier3d-compat'
 import { Drive, type DriverCommand } from './drive.ts'
 import { barriers, bumps, dt, gravity, radius, rest, specification, wheels, type Setup } from './spec.ts'
@@ -5,6 +6,7 @@ import { barriers, bumps, dt, gravity, radius, rest, specification, wheels, type
 export class Car {
   readonly body: R.RigidBody
   readonly controller: R.DynamicRayCastVehicleController
+  private forces: ReturnType<typeof applyTireForces> = []
   readonly drive = new Drive()
   readonly spec: ReturnType<typeof specification>
 
@@ -44,9 +46,9 @@ export class Car {
       c.setWheelSuspensionCompression(i, 3100 / this.spec.mass)
       c.setWheelSuspensionRelaxation(i, 4400 / this.spec.mass)
       c.setWheelMaxSuspensionTravel(i, 0.21)
-      c.setWheelMaxSuspensionForce(i, 24000)
-      c.setWheelFrictionSlip(i, 1.25)
-      c.setWheelSideFrictionStiffness(i, 1)
+      c.setWheelMaxSuspensionForce(i, maxLoad)
+      // Use Rapier for ground queries and suspension only. Leave the motor and brake at zero.
+      c.setWheelSideFrictionStiffness(i, 0)
     })
   }
 
@@ -58,38 +60,19 @@ export class Car {
 
   apply(command: DriverCommand) {
     const speed = this.speed
-    const { force, pedal, handbrake, coasting } = this.drive.update(command, speed)
+    const demand = this.drive.update(command, speed)
     const c = this.controller
-    for (let i = 0; i < 4; i++) {
-      const rear = i >= 2
-      c.setWheelSteering(i, rear ? 0 : -this.drive.angle)
-      c.setWheelEngineForce(i, rear && !handbrake ? force / 2 : 0)
-      const drag = coasting ? 55 + (rear ? 14 * Math.abs(speed) : 0) : 0
-      c.setWheelBrake(i, dt * (rear && handbrake ? 8000 : pedal * (rear ? 2900 : 4800) + drag))
-      c.setWheelSideFrictionStiffness(i, rear && handbrake ? 0.12 : 1)
-    }
+    for (let i = 0; i < 2; i++) c.setWheelSteering(i, -this.drive.angle)
     const v = this.body.linvel()
     const scale = -0.47 * Math.hypot(v.x, v.z) * dt
     this.body.applyImpulse({ x: v.x * scale, y: 0, z: v.z * scale }, true)
     c.updateVehicle(dt, R.QueryFilterFlags.EXCLUDE_SENSORS)
-  }
-
-  // Estimate lateral slip from the ground-point velocity, in the wheel's yaw frame.
-  // This is diagnostic only. The stock controller does not model free tire spin.
-  private slip(i: number, heading: number) {
-    const point = this.controller.wheelContactPoint(i)
-    if (!point || !this.controller.wheelIsInContact(i)) return 0
-    const v = this.body.velocityAtPoint(point)
-    const angle = heading + (this.controller.wheelSteering(i) ?? 0)
-    const lateral = v.x * Math.cos(angle) - v.z * Math.sin(angle)
-    const forward = -v.x * Math.sin(angle) - v.z * Math.cos(angle)
-    return Math.atan2(lateral, Math.max(0.5, Math.abs(forward)))
+    this.forces = applyTireForces(this.body, c, demand, speed)
   }
 
   snapshot() {
     const c = this.controller
     const q = this.body.rotation()
-    const heading = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.y * q.y + q.x * q.x))
     return {
       position: this.body.translation(),
       rotation: q,
@@ -100,11 +83,12 @@ export class Car {
       angle: this.drive.angle,
       wheels: wheels.map((_, i) => ({
         compression: rest - (c.wheelSuspensionLength(i) ?? rest),
-        load: c.wheelSuspensionForce(i) ?? 0,
+        load: this.forces[i]?.load ?? 0,
         contact: c.wheelIsInContact(i),
-        slip: this.slip(i, heading),
+        slip: this.forces[i]?.slip ?? 0,
         spin: c.wheelRotation(i) ?? 0,
-        side: (c.wheelSideImpulse(i) ?? 0) / dt,
+        side: this.forces[i]?.side ?? 0,
+        forward: this.forces[i]?.forward ?? 0,
       })),
     }
   }

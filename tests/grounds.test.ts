@@ -45,28 +45,35 @@ function run(setup: Setup) {
 
 test('the stock car settles, accelerates, brakes and turns within the baseline envelope', () => {
   const { result } = run('A')
-  expect(result.acceleration).toBeCloseTo(1.87, 1)
-  expect(result.braking).toBeCloseTo(9.04, 1)
-  expect(result.radius).toBeCloseTo(12.75, 1)
+  expect(result.acceleration).toBeCloseTo(2.02, 1)
+  expect(result.braking).toBeCloseTo(10.04, 1)
+  expect(result.radius).toBeCloseTo(12.95, 1)
   expect(result.front).toBeCloseTo(0.1, 2)
   expect(result.rear).toBeCloseTo(0.084, 2)
 })
 
 test('moving one mass changes axle loads, handling and roll', () => {
   const [a, b, c, d] = (['A', 'B', 'C', 'D'] as const).map((id) => run(id).result)
+  console.table([a, b, c, d])
   expect(b.front - a.front).toBeGreaterThan(0.025)
   expect(b.acceleration - a.acceleration).toBeGreaterThan(0.25)
+  expect(b.acceleration - c.acceleration).toBeGreaterThan(0.1)
   expect(c.rear - b.rear).toBeGreaterThan(0.025)
   expect(b.radius - c.radius).toBeGreaterThan(0.25)
   expect(c.front).toBeCloseTo(d.front, 3)
   expect(c.rear).toBeCloseTo(d.rear, 3)
   expect(d.roll).toBeGreaterThan(c.roll * 1.1)
+  for (const run of [a, b, c, d]) {
+    expect(run.roll).toBeLessThan(0.15)
+    expect(run.radius).toBeGreaterThan(10)
+    expect(run.radius).toBeLessThan(16)
+  }
 })
 
 test.each([30, 144])('tick-indexed playback at %i Hz matches every headless pose and transition', (hz) => {
   const tape = {
     scenario: 'ballast',
-    build: '0.1.0-dev.1',
+    build: '0.1.0-dev.2',
     catalog: 1,
     surface: 'asphalt',
     setup: 'B' as const,

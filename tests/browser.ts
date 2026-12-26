@@ -32,9 +32,18 @@ try {
       },
       [index, value],
     )
+  // Let the adapter observe released pedals for a frame before pressing a trigger.
+  const neutralFrame = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        }),
+    )
   await page.reload()
   await page.locator('main').waitFor()
   await page.waitForFunction(() => document.getElementById('overlay')!.hidden)
+  await neutralFrame()
   await pedal(7, 1)
   await page.waitForFunction(() => Number(document.querySelector('#speed')!.textContent) > 15, null, {
     timeout: 5000,
@@ -44,6 +53,11 @@ try {
   await page.waitForFunction(() => document.querySelector('#speed')!.textContent === '0')
   await page.keyboard.down('w')
   await page.waitForFunction(() => Number(document.querySelector('#speed')!.textContent) > 15)
+  await press('r')
+  await page.waitForFunction(() => Number(document.querySelector('#speed')!.textContent) < 2)
+  await page.waitForFunction(() => Number(document.querySelector('#speed')!.textContent) > 10, null, {
+    timeout: 5000,
+  })
   await page.keyboard.up('w')
   await press('Escape')
   await page.locator('#overlay').waitFor()
@@ -52,6 +66,7 @@ try {
   await press('Escape')
   await press('r')
   await page.waitForFunction(() => document.querySelector('#speed')!.textContent === '0')
+  await neutralFrame()
   await pedal(6, 1)
   await page.waitForFunction(() => document.querySelector('#gear')!.textContent === 'R', null, {
     timeout: 5000,
@@ -79,8 +94,8 @@ try {
     await page.locator('#results').waitFor({ timeout: 45000 })
     const result = await read('results')
     console.log(result)
-    assert.match(result, /1\.87 s/)
-    if (id === 'B') assert.match(result, /2\.18 s/)
+    assert.match(result, /2\.02 s/)
+    if (id === 'B') assert.match(result, /2\.33 s/)
   }
   assert.deepEqual(errors, [])
   console.log('Offline reload, controls and trial comparison passed.')
