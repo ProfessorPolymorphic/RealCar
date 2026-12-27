@@ -2,9 +2,15 @@
 
 Read [decisions](docs/decisions.md), the [roadmap](docs/roadmap.md) and the relevant system guide linked from the [README](README.md). The roadmap defines delivery order. System guides describe the longer-term design. Flag conflicts and update the affected documents together when a decision changes.
 
-## First development session
+## Getting set up
 
-The repository starts with documentation and PNG references. There are no install, build or test commands yet. Begin with the [v0.1 driving test](docs/design/proving-grounds.md). Record the chosen runtime, package manager, lockfile and working commands in the README as the project takes shape. Keep paths portable between macOS and Windows.
+Use the Node version in [.nvmrc](.nvmrc) and the commands in the [README](README.md#verify-a-change). Run `npm ci` in each new worktree. Keep paths portable between macOS and Windows.
+
+## Branches and parallel sessions
+
+- Give each session its own branch and Git worktree. Leave the main checkout's uncommitted work alone, because another session may own it.
+- Merge to `main` through a pull request once [Checks](.github/workflows/checks.yml) pass. GitHub does not enforce this on the current plan. Do not push to `main` directly.
+- Before starting, compare the files you expect to change with open pull requests and other worktrees. Split the work by file where possible.
 
 ## Engineering conventions
 
@@ -17,4 +23,4 @@ The repository starts with documentation and PNG references. There are no instal
 
 ## Verification
 
-For documentation, check relative links, image paths and the staged diff. For implementation, run the relevant type checks, tests and production build as they become available. Cover physics changes with repeatable inputs and measured results. Report hardware, browser, resolution, number of views and frame times for performance claims. Distinguish physical controller tests from synthetic input. Record anything untested.
+For documentation, run `npm test`, which checks relative links, image paths and heading anchors, and review the staged diff. For implementation, run the type check, tests, production build and browser test. Checks repeats them on every pull request, with the headless ones on Linux and Windows. Graphics there are software-rendered, so its timings are not performance results. Cover physics changes with repeatable inputs and measured results. Report hardware, browser, resolution, number of views and frame times for performance claims. Distinguish physical controller tests from synthetic input. Record anything untested.
