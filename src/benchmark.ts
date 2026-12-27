@@ -5,8 +5,8 @@ import type { View } from './view/scene.ts'
 
 // A diagnostic route only. All viewports read one world's snapshots.
 export function benchmark(view: View, scenario: string, output: HTMLElement) {
-  const count = scenario.startsWith('solo') ? 1 : 4
-  const views = scenario === 'quad' ? 4 : 1
+  const count = scenario.startsWith('solo') ? 1 : scenario === 'split' ? 2 : 4
+  const views = scenario === 'quad' || scenario === 'split' ? count : 1
   const grounds = new Grounds('A', count)
   const clock = new FixedClock()
   const frames: number[] = []

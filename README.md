@@ -32,7 +32,11 @@ Open the Vite URL in a WebGL 2 desktop browser. For offline play, run `npm run b
 
 On a standard gamepad, use **X** like **V**, the D-pad to change car and mount, **A** to start, the right stick to look and aim, the right bumper to fire and **View** to restart. Press **B** on pause or results to change setup.
 
-The [solo duel](docs/systems/weapons-and-targeting.md#current-implementation) is the first playable part of v0.2. Two-player split-screen, physical gamepad checks and the [duel playtest](docs/game-design.md#first-duel-experiment) remain open.
+### Two players on one screen
+
+Press **V**, choose **Switch mode** (or press **2**) until the setup says **Two players**, then press **Enter**. Player 1 drives the yellow car on the left with the usual controls. Player 2 drives the red car on the right using the first gamepad or arrow keys. Use **/** to fire, **comma / period** to aim, **right Shift** for the handbrake, **N** for camera and **M** to recenter. A second gamepad controls Player 1. See [local controls](docs/systems/controls-and-cameras.md#local-duel).
+
+Both modes include the [first graphics pass](docs/design/visual-direction.md#first-graphics-upgrade). Physical gamepad checks, balance tuning and the [duel playtest](docs/game-design.md#first-duel-experiment) remain open.
 
 ## Verify a change
 
@@ -43,7 +47,7 @@ The [solo duel](docs/systems/weapons-and-targeting.md#current-implementation) is
 | `npm run build` | Type-check and generate the standalone HTML file |
 | `npm run preview` | Serve the last production build locally with Vite |
 | `npm run test:browser` | Test the built file offline with Playwright and installed Google Chrome |
-| `npm run benchmark` | Measure the built file in Chrome with one and four vehicles |
+| `npm run benchmark` | Measure the built file in Chrome with one, two and four vehicles |
 
 Run the build before browser checks. See [driving measurements](docs/design/proving-grounds.md#first-measurements), [frame times](docs/design/performance-targets.md) and [asset credits](docs/design/visual-direction.md#prototype-assets).
 

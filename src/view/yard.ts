@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { weather } from './surfaces.ts'
 import { halfYard, walls, gun, pivot, starts } from '../combat/yard.ts'
 import type { Impact } from '../combat/match.ts'
 import { tower, hangar } from './course.ts'
@@ -58,6 +59,7 @@ export function depot() {
     for (const child of [...edge.children]) g.attach(child)
   }
   batch(g)
+  weather(g, 4.5)
   const lines = new T.Group()
   const tire = new T.MeshBasicMaterial({
     color: 0x110e09,
@@ -95,6 +97,7 @@ export function depot() {
     for (const child of [...grid.children]) lines.attach(child)
   }
   batch(lines, false)
+  weather(lines, 3.5)
   g.add(lines)
   return g
 }
@@ -116,7 +119,9 @@ export function hardware(root: T.Group) {
     for (let i = 0; i < 4; i++) box(plate, dark, 0.37, 0.04, 0.052, s * 0.55, 0.42, -1.72 + i * 0.15)
   }
   batch(plate)
+  weather(plate, 1.2)
   batch(barrel)
+  weather(barrel, 1.2)
   rig.add(barrel, plate)
   root.add(rig)
   return { rig, barrel, plate }

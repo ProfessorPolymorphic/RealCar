@@ -13,7 +13,7 @@ These are agreed directions. The [first driving build](design/proving-grounds.md
 | 7 | [Permanent player-accessible testing facility](design/proving-grounds.md) | Share the simulation with the arena. Keep a useful testing loop even without competition. |
 | 8 | [AI with human constraints](systems/artificial-intelligence.md) | Skill influences decisions. Both people and AI can fill crew stations. |
 | 9 | [Offline-first multiplayer](systems/multiplayer.md) | Local split-screen precedes authoritative online play. Equal budgets are the competitive default. |
-| 10 | [Versioned milestones](roadmap.md) | Driving first, then an early duel, then the spatial garage. |
+| 10 | [Versioned milestones](roadmap.md) | Driving first, then the duel, a first graphics upgrade (v0.25) and the spatial garage. |
 | 11 | [Living documentation](../AGENTS.md) | Update decisions and affected guides together. Keep experiments separate. |
 
 ## Boundaries clarified during review

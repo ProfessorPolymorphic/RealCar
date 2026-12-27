@@ -1,15 +1,14 @@
-@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-500.css';
 @import '@fontsource/barlow/latin-700.css';
-@import '@fontsource/barlow-condensed/latin-800-italic.css';
 
 :root {
   --yellow: #ffca18;
   --ink: #10151b;
   --pad: clamp(18px, 2.7vw, 54px);
-  --display: italic 800 1em/1 'Barlow Condensed', sans-serif;
+  --display: 700 1em/1.1 'Barlow', sans-serif;
   color: #fff;
   font:
-    600 16px 'Barlow',
+    500 16px 'Barlow',
     sans-serif;
   font-variant-numeric: tabular-nums;
   background: var(--ink);
@@ -51,7 +50,6 @@ canvas:active {
 main {
   pointer-events: none;
   background: linear-gradient(#07101b59, transparent 18%, transparent 65%, #0a0f17a8);
-  text-transform: uppercase;
 }
 button {
   pointer-events: auto;
@@ -59,14 +57,12 @@ button {
   border: 0;
   color: inherit;
   font: inherit;
-  text-transform: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   background: transparent;
   padding: 0;
-  letter-spacing: inherit;
 }
 button:hover {
   color: var(--yellow);
@@ -86,7 +82,6 @@ header,
 nav,
 .row,
 #hints,
-#hints span,
 .brand,
 .mode,
 .readout,
@@ -107,8 +102,7 @@ header {
 }
 .brand {
   font: var(--display);
-  font-size: clamp(32px, 3vw, 49px);
-  letter-spacing: -0.025em;
+  font-size: clamp(24px, 2.2vw, 34px);
   filter: drop-shadow(0 2px 4px #1114);
 }
 .brand i {
@@ -131,8 +125,7 @@ nav,
 .test,
 #dial .row,
 #notice {
-  font-size: 13px;
-  letter-spacing: 0.075em;
+  font-size: 14px;
   font-weight: 700;
 }
 .mode {
@@ -142,13 +135,6 @@ nav,
   height: 25px;
   gap: 9px;
   text-shadow: 0 1px 5px #14243988;
-}
-.mode b {
-  background: #80ffbe;
-  border-radius: 50%;
-  width: 8px;
-  height: 8px;
-  box-shadow: 0 0 9px #53ffc179;
 }
 nav {
   margin-left: auto;
@@ -165,32 +151,18 @@ nav button,
 nav button {
   height: 39px;
   padding: 0 13px;
-  font-size: 12px;
+  font-size: 14px;
 }
 nav button:last-child {
   padding: 0 9px;
-}
-kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 21px;
-  height: 21px;
-  padding: 0 4px;
-  border-radius: 4px;
-  border: 1px solid #ffffff66;
-  background: #ffffff0e;
-  font:
-    700 12px 'Barlow',
-    sans-serif;
-  letter-spacing: 0;
 }
 #setup,
 .panel {
   position: absolute;
   left: var(--pad);
-  width: 273px;
+  width: 242px;
   pointer-events: auto;
-  padding: 15px 18px 17px;
+  padding: 13px 16px;
 }
 #setup {
   bottom: var(--pad);
@@ -198,20 +170,17 @@ kbd {
 }
 .label {
   color: #d1d5da;
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-size: 14px;
 }
 .switch {
   gap: 6px;
 }
 .switch button,
 .panel .row button {
-  font: 600 24px/1 sans-serif;
   width: 30px;
   height: 25px;
   background: #ffffff14;
   border-radius: 3px;
-  padding-bottom: 4px;
 }
 .switch button:hover,
 .panel .row button:hover {
@@ -219,12 +188,13 @@ kbd {
 }
 strong {
   font: var(--display);
-  font-size: 26px;
+  font-size: 21px;
   gap: 9px;
   margin: 9px 0 11px;
 }
 em {
-  font-size: 17px;
+  font-style: normal;
+  font-size: 14px;
   display: grid;
   place-items: center;
   height: 22px;
@@ -239,7 +209,6 @@ em {
 #balance {
   background: #e5e8ec;
   height: 5px;
-  transform: skew(-20deg);
 }
 #balance div {
   background: var(--yellow);
@@ -248,8 +217,7 @@ em {
   transition: width 0.3s;
 }
 .distribution {
-  font-size: 12px;
-  letter-spacing: 0.055em;
+  font-size: 14px;
   margin-top: 6px;
 }
 #front {
@@ -262,43 +230,29 @@ em {
   margin-top: 16px;
   padding: 10px 12px;
   border-radius: 3px;
-  letter-spacing: 0.04em;
-}
-.test kbd {
-  margin-left: auto;
-  border-color: #18140980;
 }
 .test:hover {
   color: #000;
   background: #ffe367;
 }
 #hints {
-  position: absolute;
-  bottom: var(--pad);
-  width: 100%;
-  justify-content: center;
-  gap: 20px;
-  letter-spacing: 0.045em;
-  text-shadow: 0 1px 5px #000;
+  justify-content: space-around;
+  margin-top: 10px;
+  color: #dde2e8;
 }
-#hints span,
 #hints button {
-  gap: 4px;
+  flex: 1;
+  min-height: 24px;
+  font-weight: 500;
 }
-#hints kbd {
-  background: #121821b3;
-  min-width: 25px;
-  height: 25px;
-  font-size: 13px;
-}
-#hints kbd:last-child {
-  margin-right: 4px;
+#hints button + button {
+  border-left: 1px solid #ffffff36;
 }
 #dial {
   position: absolute;
   right: var(--pad);
   bottom: var(--pad);
-  width: 238px;
+  width: 222px;
   filter: drop-shadow(0 2px 5px #0006);
 }
 .readout {
@@ -308,29 +262,27 @@ em {
   align-items: baseline;
 }
 #speed {
-  font-size: 99px;
-  letter-spacing: -0.02em;
+  font-size: 66px;
+  line-height: 1;
 }
 #gear {
   margin-right: auto;
   background: var(--yellow);
-  font-size: 32px;
+  font-size: 23px;
   border-radius: 4px;
   color: var(--ink);
-  width: 42px;
-  height: 46px;
+  width: 33px;
+  height: 34px;
   text-align: center;
-  line-height: 46px;
-  transform: skew(-7deg);
+  line-height: 34px;
 }
 .unit {
-  font-size: 24px;
+  font-size: 17px;
 }
 #rev {
-  height: 14px;
+  height: 8px;
   display: flex;
   gap: 3px;
-  transform: skew(-20deg);
   margin: 8px 0 9px;
 }
 #rev i {
@@ -352,14 +304,12 @@ em {
 .panel {
   width: 330px;
   top: calc(var(--pad) + 66px);
-  text-transform: none;
 }
 h1,
 h2 {
   margin: 0;
   font: var(--display);
-  font-size: 25px;
-  text-transform: uppercase;
+  font-size: 20px;
 }
 h1 {
   font-size: 36px;
@@ -425,19 +375,8 @@ p {
   color: #d2d6da;
   line-height: 1.45;
 }
-@media (max-width: 1050px) {
-  #hints {
-    gap: 9px;
-    flex-wrap: wrap;
-    width: 216px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-}
 @media (max-width: 850px), (max-height: 620px) {
-  #hints,
-  .mode,
-  nav kbd {
+  .mode {
     display: none;
   }
   #setup,
@@ -481,9 +420,6 @@ nav .duel-link {
 nav .duel-link:hover {
   background: #ffe367;
 }
-.duel-link kbd {
-  border-color: #151b2288;
-}
 body:has(main.fighting) canvas {
   cursor: default;
 }
@@ -510,8 +446,7 @@ main:not(.fighting) .combat-only,
 }
 #briefing h1,
 #finish h1 {
-  font-size: clamp(41px, 4.6vw, 60px);
-  letter-spacing: -0.02em;
+  font-size: clamp(32px, 3.5vw, 44px);
   margin: 7px 0;
 }
 #briefing h1 span,
@@ -520,20 +455,18 @@ main:not(.fighting) .combat-only,
   color: var(--yellow);
 }
 #briefing h2 {
-  margin: 21px 0 9px;
-  font-size: 21px;
+  margin: 15px 0 8px;
+  font-size: 16px;
 }
 #briefing h2 small {
   font:
     700 11px 'Barlow',
     sans-serif;
   color: #ccd2d9;
-  letter-spacing: 0.1em;
   margin-left: 7px;
 }
 #briefing p,
 #finish p {
-  text-transform: none;
   font-size: 15px;
   margin: 9px 0;
 }
@@ -553,7 +486,7 @@ main:not(.fighting) .combat-only,
   border: 1px solid #ffffff38;
   border-radius: 4px;
   font: var(--display);
-  font-size: 25px;
+  font-size: 20px;
   gap: 4px;
 }
 .choices button[aria-pressed='true'] {
@@ -562,15 +495,13 @@ main:not(.fighting) .combat-only,
   color: var(--yellow);
 }
 .choices small {
-  text-transform: none;
   font:
-    600 14px 'Barlow',
+    500 14px 'Barlow',
     sans-serif;
   color: #e1e7ed;
 }
 .specs,
 #summary {
-  letter-spacing: 0.04em;
   font-size: 13px;
   margin-top: 10px;
   justify-content: space-between;
@@ -579,7 +510,6 @@ main:not(.fighting) .combat-only,
   font-size: 13px;
   margin: 14px auto 0;
   color: #e0e3ea;
-  letter-spacing: 0.06em;
 }
 #score,
 #fire-hints {
@@ -589,8 +519,7 @@ main:not(.fighting) .combat-only,
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  font-size: 14px;
   font-weight: 700;
 }
 #score {
@@ -614,7 +543,6 @@ main:not(.fighting) .combat-only,
   height: 6px;
   margin-top: 6px;
   background: #ffffff35;
-  transform: skew(-15deg);
 }
 .health div {
   height: 100%;
@@ -632,7 +560,7 @@ main:not(.fighting) .combat-only,
   padding: 6px 2px;
   color: var(--yellow);
   background: #10161ee6;
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
   border-radius: 3px;
 }
@@ -641,7 +569,7 @@ main:not(.fighting) .combat-only,
 }
 #timer {
   font: var(--display);
-  font-size: 33px;
+  font-size: 25px;
   padding: 9px 15px;
 }
 #armor {
@@ -651,8 +579,7 @@ main:not(.fighting) .combat-only,
   width: 211px;
   padding: 13px 16px;
   border-top: 3px solid var(--yellow);
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  font-size: 14px;
 }
 .plates {
   display: grid;
@@ -693,7 +620,6 @@ main:not(.fighting) .combat-only,
 }
 #aim {
   color: var(--yellow);
-  margin-right: 10px;
 }
 #finish {
   position: absolute;
@@ -710,16 +636,16 @@ main:not(.fighting) .combat-only,
   background: #101620f7;
   padding: 24px;
   text-align: center;
-  text-transform: uppercase;
 }
 #summary {
+  white-space: pre-line;
   border-block: 1px solid #ffffff30;
   padding: 12px 0;
 }
 @media (min-width: 1101px) {
   .fighting .duel-link {
     position: absolute;
-    left: clamp(169px, 14vw, 222px);
+    left: clamp(140px, 12vw, 200px);
   }
 }
 @media (max-width: 1100px) {
@@ -755,7 +681,7 @@ main:not(.fighting) .combat-only,
 }
 @media (max-width: 590px) {
   #destination {
-    font-size: 11px;
+    font-size: 13px;
     margin-left: 5px;
   }
   .selecting {
@@ -766,5 +692,73 @@ main:not(.fighting) .combat-only,
   }
   #armor {
     scale: 0.68;
+  }
+}
+
+button[data-action='players'] {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-block: 1px solid #ffffff38;
+  margin: 16px 0;
+  font-weight: 700;
+}
+button[data-action='players'] span:last-child {
+  font-size: 14px;
+  color: var(--yellow);
+}
+main:not(.split) :is(.split-only, .divider, .instruments),
+.split :is(#armor, #fire-hints, #dial, header .brand, header [data-action='camera']) {
+  display: none;
+}
+.divider {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 2px;
+  background: #10151b;
+}
+.instruments {
+  position: absolute;
+  bottom: var(--pad);
+  left: 25%;
+  transform: translateX(-50%);
+  width: min(46%, 390px);
+  background: #10161eed;
+  border-radius: 5px;
+  padding: 10px 14px;
+  font-size: 14px;
+  border-top: 3px solid var(--yellow);
+}
+.instruments + .instruments {
+  left: 75%;
+  border-color: #ff6145;
+}
+.instruments .row {
+  flex-wrap: wrap;
+  gap: 5px;
+  white-space: pre-wrap;
+}
+.instruments .row + .row {
+  margin-top: 5px;
+  color: #dce1e7;
+  font-size: 13px;
+}
+.instruments b {
+  font-size: 18px;
+}
+.split .duel-link {
+  position: absolute;
+  left: 0;
+}
+@media (max-width: 590px) {
+  .brand {
+    display: none;
+  }
+  .instruments {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .instruments .row + .row {
+    font-size: 11px;
   }
 }

@@ -10,7 +10,7 @@ try {
     return info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL)
   })
   console.log('Chrome', browser.version(), viewport, gpu)
-  for (const scenario of ['solo', 'solo-half', 'fleet', 'quad']) {
+  for (const scenario of ['solo', 'solo-half', 'fleet', 'split', 'quad']) {
     await page.goto(pathToFileURL('dist/index.html').href + '?benchmark=' + scenario)
     await page.waitForFunction(() => document.querySelector('#loading')!.textContent?.startsWith('{'), null, {
       timeout: 120000,

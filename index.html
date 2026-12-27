@@ -11,24 +11,24 @@
     <div id="loading" role="status">Starting RealCar…</div>
     <main hidden>
       <header>
-        <div class="brand"><i></i><i></i><i></i>REAL<span>CAR</span></div>
-        <div class="mode"><b></b><span id="mode">Free drive</span></div>
+        <div class="brand"><i></i><i></i><i></i>Real<span>Car</span></div>
+        <div class="mode"><span id="mode">Free drive</span></div>
         <nav>
-          <button data-action="duel" class="duel-link">
+          <button data-action="duel" class="duel-link" title="Switch mode (V)">
             <svg viewBox="0 0 24 24"><path d="M3 21V4m0 1c6-5 12 5 18 0v10c-6 5-12-5-18 0" /></svg>
-            <span id="destination">First duel</span><kbd>V</kbd>
+            <span id="destination">First duel</span>
           </button>
-          <button data-action="camera" title="Change camera">
+          <button data-action="camera" title="Change camera (C)">
             <svg viewBox="0 0 24 24">
               <path d="M3 6h4l2-3h6l2 3h4v14H3Z" />
               <circle cx="12" cy="13" r="4" /></svg
-            ><span id="camera">Chase</span><kbd>C</kbd>
+            ><span id="camera">Chase</span>
           </button>
-          <button data-action="help">
+          <button data-action="help" aria-label="Controls" title="Controls (H)">
             <svg viewBox="0 0 24 24">
               <rect x="1" y="5" width="22" height="14" rx="2" />
               <path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10" /></svg
-            >Controls <kbd>H</kbd>
+            >Controls
           </button>
           <button data-action="pause" aria-label="Pause" title="Pause (Esc)">
             <svg viewBox="0 0 24 24"><path stroke-width="4.5" d="M8 4v16M16 4v16" /></svg>
@@ -36,12 +36,13 @@
         </nav>
       </header>
       <section id="briefing" hidden>
-        <div class="label"><i></i> Yard 02 &nbsp; / &nbsp; Solo vs AI</div>
+        <div class="label">Duel yard</div>
         <h1>The first <span>duel</span></h1>
-        <p>
-          Break through the red car’s armor and knock it out in 90 seconds. If both cars survive, it’s a draw.
-        </p>
-        <h2>Your car</h2>
+        <p>Knock out your opponent in 90 seconds. If both cars survive, it’s a draw.</p>
+        <button data-action="players" aria-pressed="false" title="Switch between solo and split-screen">
+          <span id="players">Solo vs AI</span><span>Switch mode</span>
+        </button>
+        <h2 id="car-label">Your car</h2>
         <div class="choices">
           <button data-action="bruiser" aria-pressed="true">Bruiser<small>Heavy front plate</small></button>
           <button data-action="flanker" aria-pressed="false">Flanker<small>Light and agile</small></button>
@@ -53,11 +54,20 @@
           <button data-action="pivot" aria-pressed="false">Pivot<small>15° each way</small></button>
         </div>
         <p id="instruction"></p>
-        <p hidden id="pad-guide">D-pad ← → car · ↑ ↓ mount · A start · X exit</p>
-        <button data-action="fight" class="test">Start duel <kbd>Enter</kbd></button>
-        <button class="leave" data-action="duel">Back to proving grounds <kbd>V</kbd></button>
+        <p hidden id="pad-guide">D-pad to select, left bumper to switch mode, A to start</p>
+        <button data-action="fight" class="test">Start duel</button>
+        <button class="leave" data-action="duel">Back to proving grounds</button>
       </section>
       <div id="combat" hidden>
+        <div class="divider"></div>
+        <section class="instruments" aria-label="Player 1">
+          <div class="row"><b id="speed-0"></b><span id="aim-0"></span><span id="camera-0"></span></div>
+          <div class="row"><span id="armor-0"></span><span id="power-0"></span></div>
+        </section>
+        <section class="instruments" aria-label="Player 2">
+          <div class="row"><b id="speed-1"></b><span id="aim-1"></span><span id="camera-1"></span></div>
+          <div class="row"><span id="armor-1"></span><span id="power-1"></span></div>
+        </section>
         <section id="score">
           <div class="team">
             <div class="row"><span id="driver"></span><b id="hp"></b></div>
@@ -86,7 +96,7 @@
             <span id="plate-right"></span><span id="plate-rear"></span>
           </div>
         </section>
-        <div id="fire-hints"><span id="aim"></span> <kbd>F</kbd> <span id="trigger">Fire</span></div>
+        <div id="fire-hints"><span id="aim"></span> <span id="trigger">Fire</span></div>
       </div>
       <div id="finish" hidden>
         <section class="panel">
@@ -94,17 +104,21 @@
           <h1 id="verdict"></h1>
           <p id="reason"></p>
           <div id="summary"></div>
-          <button class="test" data-action="reset">Rematch <kbd>R</kbd></button>
-          <button class="leave" data-action="configure">Change setup <kbd>Pad B</kbd></button>
-          <button class="leave" data-action="duel">Proving grounds <kbd>V</kbd></button>
+          <button class="test" data-action="reset">Rematch</button>
+          <button class="leave" data-action="configure">Change setup</button>
+          <button class="leave" data-action="duel">Proving grounds</button>
         </section>
       </div>
       <section id="setup">
         <div class="row">
           <div class="label">Ballast setup</div>
           <div class="switch">
-            <button data-action="previous" aria-label="Previous ballast setup">‹</button>
-            <button data-action="next" aria-label="Next ballast setup">›</button>
+            <button data-action="previous" aria-label="Previous ballast setup">
+              <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button data-action="next" aria-label="Next ballast setup">
+              <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
           </div>
         </div>
         <div class="row">
@@ -117,14 +131,13 @@
           <svg viewBox="0 0 24 24">
             <path d="M9 2h6m-3 0v3M18 8l3-3M12 10v4l3 1" />
             <circle cx="12" cy="14" r="8" /></svg
-          ><span id="test">Run ballast test</span><kbd>T</kbd>
+          ><span id="test">Run ballast test</span>
         </button>
+        <div id="hints">
+          <button data-action="reset">Reset car</button>
+          <button data-action="data">Telemetry</button>
+        </div>
       </section>
-      <div id="hints">
-        <span><kbd>W</kbd><kbd>S</kbd>Drive</span><span><kbd>A</kbd><kbd>D</kbd>Steer</span>
-        <button data-action="reset"><kbd>R</kbd>Reset</button
-        ><button data-action="data"><kbd>I</kbd>Data</button>
-      </div>
       <section id="dial">
         <div class="readout">
           <div id="gear">1</div>
@@ -139,14 +152,18 @@
       <section id="data" class="panel" hidden>
         <div class="row">
           <h2>Telemetry</h2>
-          <button data-action="data" aria-label="Close telemetry">×</button>
+          <button data-action="data" aria-label="Close telemetry">
+            <svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5" /></svg>
+          </button>
         </div>
         <pre></pre>
       </section>
       <section id="results" class="panel" hidden>
         <div class="row">
           <h2>Test results</h2>
-          <button data-action="results" aria-label="Close results">×</button>
+          <button data-action="results" aria-label="Close results">
+            <svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5" /></svg>
+          </button>
         </div>
         <table></table>
       </section>
@@ -229,6 +246,11 @@
                 <td>—</td>
               </tr>
               <tr>
+                <td>Switch mode</td>
+                <td>V</td>
+                <td>X</td>
+              </tr>
+              <tr>
                 <td>Telemetry</td>
                 <td>I</td>
                 <td>—</td>
@@ -239,13 +261,18 @@
             Drive straight for the braking markers. Turn left after the bridge for staggered bumps and the
             turning circle, or right for the slalom.
           </p>
+          <p class="split-only" id="pad-owner"></p>
+          <p class="split-only">
+            Player 2 uses arrow keys, right Shift for handbrake, / to fire, comma and period to aim, N for
+            camera and M to recenter.
+          </p>
           <p class="combat-only">
             Steer to aim a fixed gun. Chase holds pivot aim up to 15° either way. Use orbit to look farther.
             Below half integrity the engine loses 45% of its torque.
           </p>
-          <button data-action="pause" class="test">Resume <kbd>Esc</kbd></button>
-          <button class="leave combat-only" data-action="configure">Change setup <kbd>Pad B</kbd></button>
-          <button class="leave combat-only" data-action="duel">Proving grounds <kbd>V</kbd></button>
+          <button data-action="pause" class="test">Resume</button>
+          <button class="leave combat-only" data-action="configure">Change setup</button>
+          <button class="leave combat-only" data-action="duel">Proving grounds</button>
         </section>
       </div>
     </main>

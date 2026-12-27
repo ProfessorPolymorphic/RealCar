@@ -19,11 +19,11 @@ Start with a fixed machine gun. Compare the same weapon on a limited pivot, init
 
 ### Current implementation
 
-The [duel rules](../../src/combat/duel.ts) cover the fixed bracket, the 30° pivot, directional armor, one mobility penalty and match results. They have no physics or browser dependency. [Match](../../src/combat/match.ts) connects them to two cars in the driving simulation. The [solo duel](../../README.md#first-duel) runs in an 88 m square yard. The [two presets](../../src/combat/yard.ts) share a bumper gun firing eight rounds per second at five damage per hit. Both start with 100 integrity, 35 armor on each side and 20 at the rear. The Flanker carries 50 front armor. The Bruiser carries 110 and uses the measured 250 kg front load to represent its reinforcement.
+The [duel rules](../../src/combat/duel.ts) cover the fixed bracket, the 30° pivot, directional armor, one mobility penalty and match results. They have no physics or browser dependency. [Match](../../src/combat/match.ts) connects them to two cars in the driving simulation. The [solo and local duel](../../README.md#first-duel) runs in an 88 m square yard. The [two presets](../../src/combat/yard.ts) share a bumper gun firing eight rounds per second at five damage per hit. Both start with 100 integrity, 35 armor on each side and 20 at the rear. The Flanker carries 50 front armor. The Bruiser carries 110 and uses the measured 250 kg front load to represent its reinforcement.
 
 The extra weight pitches the Bruiser’s gun slightly down. In the [parked shot test](../../tests/combat/yard.test.ts) the Bruiser’s first straight shot hits the pavement about 40 m ahead of the car’s center. The Flanker’s shot reaches the wall 63 m ahead.
 
-The clock starts after 90 suspension settling ticks. A knockout ends the round. Simultaneous knockouts and reaching 90 seconds with both cars intact are draws. A rematch restores the original loadouts, positions and AI state. Both drivers can see integrity and the face hit. Neither car has a gunsight.
+The clock starts after 90 suspension settling ticks. A knockout ends the round. Simultaneous knockouts and reaching 90 seconds with both cars intact are draws. A rematch restores the original loadouts, positions and, in solo play, AI state. Both drivers can see integrity and the face hit. Neither car has a gunsight.
 
 Each tick drives both cars, fires from their new positions, casts the shots through Rapier, then applies damage. Shots ignore the shooter's own hull. Each cast starts at the gun's pivot, so a barrel cannot poke through a wall or past the other car's armor. They reach their target within the tick. Mobility scales engine torque on the next tick, and a destroyed car coasts even with the throttle held.
 

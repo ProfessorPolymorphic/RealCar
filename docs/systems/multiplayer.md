@@ -15,7 +15,7 @@ One world can host many occupants. Map device to local player, player to station
 | 3 | One large and two small, or quadrants with a rules-approved fourth view |
 | 4 | Equal quadrants |
 
-Test two-player duels in v0.2 and four local views with mixed crews in v0.6. Keep each player’s horizon, camera and instruments independent. Prevent a spare view from exposing forbidden tactical information.
+The [local duel](controls-and-cameras.md#local-duel) uses a vertical divider. Each driver has an independent camera and instruments. Both views draw the same interpolated poses from one match. A disconnect pauses the round and leaves the other controller in its assigned slot. The automated offline check uses synthetic controllers. Test four local views with mixed crews in v0.6. Prevent a spare view from exposing forbidden tactical information.
 
 ## Connected sessions
 

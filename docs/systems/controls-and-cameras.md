@@ -14,6 +14,21 @@ Press **V** or gamepad X to switch modes. At setup, click a car and mount or use
 
 Right-drag, **Q / E** or the right stick changes the view and requests pivot aim. Chase holds the pivot bearing within its 15° stops. Middle-click or press the right stick to recenter, including while firing. Orbit allows a full look around while the gun stays within its stops. The fixed gun follows only the car. Hold **F**, left click or the right bumper to fire. Ballast and trial shortcuts are inactive in the yard. After a pause or restart, release and press the fire control again to shoot. The browser tests use synthetic gamepad input. Physical controller tuning is still open.
 
+## Local duel
+
+At setup, use **Switch mode**, **2** or the left bumper to toggle between solo and two players. Player 1 chooses the yellow car’s preset and Player 2 receives the other preset in red. Both cars use the selected mount. The first standard gamepad controls Player 2 and a second pad controls Player 1. Keyboard and mouse remain available.
+
+| Action | Player 1 | Player 2 |
+| --- | --- | --- |
+| Accelerate / brake | W / S | Up / down arrow |
+| Steer | A / D | Left / right arrow |
+| Handbrake | Space | Right Shift |
+| Fire | F or left click | Slash |
+| Look / request pivot | Q / E or right drag | Comma / period |
+| Camera / recenter | C / middle click | N / M |
+
+Pause, setup and restart apply to both players. Losing an assigned gamepad pauses the round. Returning pads are matched by model and browser index when possible. Two identical pads can be indistinguishable if their indices change. While paused, hold **A** on one pad at a time to see which player it controls. Release the controls before resuming. Buttons held when a pad first appears must be released and pressed again for menu actions. Either player can continue on the keyboard. Multiple simultaneous keys can be limited by the keyboard hardware.
+
 ## Proposed bindings for expanded equipment
 
 | Action | Standard gamepad | Keyboard and mouse |

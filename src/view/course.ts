@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { weather } from './surfaces.ts'
 import { barriers, bumps } from '../sim/spec.ts'
 import { batch, box, mesh, paint, rod, sign, texture } from './shapes.ts'
 import { landscape, pavement, randomSource } from './landscape.ts'
@@ -25,6 +26,16 @@ export function tower(g: T.Group, x: number, z: number) {
   rod(g, rust, 2.92, [x, 11, z], [x, 15.8, z], 32)
   for (const y of [11.2, 12, 15, 15.68]) rod(g, steel, 2.963, [x, y, z], [x, y + 0.09, z], 32)
   mesh(g, steel, new T.ConeGeometry(3.34, 1.24, 32), x, 16.41, z)
+  // Steel catwalk and guard rail.
+  for (let j = 0; j < 24; j++) {
+    const at = (index: number, y: number): [number, number, number] => [
+      x + 3.43 * Math.cos((index * Math.PI) / 12),
+      y,
+      z + 3.43 * Math.sin((index * Math.PI) / 12),
+    ]
+    rod(g, steel, 0.042, at(j, 11), at(j, 12.02))
+    for (const y of [11.5, 12.02]) rod(g, steel, 0.034, at(j, y), at(j + 1, y))
+  }
   mesh(g, sign('27', 'transparent', '#ffecc4', 125), new T.PlaneGeometry(8.85, 2.79), x, 13.5, z + 2.96)
 }
 
@@ -74,7 +85,7 @@ function gantry(g: T.Group) {
           c.fillRect(i * 51.2, j * 51.2, 52, 52)
           c.fillRect(1792 + i * 51.2, j * 51.2, 52, 52)
         }
-    c.font = 'italic 800 202px "Barlow Condensed"'
+    c.font = '700 202px "Barlow"'
     c.textAlign = 'center'
     c.fillStyle = '#ffffff'
     c.fillText('PROVING GROUNDS', 1024, 194, 1400)
@@ -197,15 +208,34 @@ export function course(scene: T.Scene) {
     const count = length > 500 ? 1 : Math.ceil(length / 3)
     for (let j = 0; j < count; j++) {
       const offset = ((j + 0.5) * length) / count - length / 2
+      const x = b.x + (along ? 0 : offset),
+        z = b.z + (along ? offset : 0)
+      if (length < 500) {
+        box(
+          g,
+          steel,
+          along ? b.width + 0.07 : length / count,
+          0.13,
+          along ? length / count : b.length + 0.07,
+          x,
+          0.07,
+          z,
+        )
+        for (const sign of [-1, 1]) {
+          const dx = along ? (sign * b.width) / 2 : 0,
+            dz = along ? 0 : (sign * b.length) / 2
+          rod(g, steel, 0.044, [x + dx, 0.66, z + dz], [x + 1.06 * dx, 0.66, z + 1.06 * dz])
+        }
+      }
       box(
         g,
         j % 2 ? red : white,
         along ? b.width : length / count,
         b.height,
         along ? length / count : b.length,
-        b.x + (along ? 0 : offset),
+        x,
         b.height / 2,
-        b.z + (along ? offset : 0),
+        z,
       )
     }
   }
@@ -216,9 +246,11 @@ export function course(scene: T.Scene) {
   gantry(g)
   details(g)
   batch(g)
+  weather(g, 4.5)
   const lines = new T.Group()
   markings(lines)
   batch(lines, false)
+  weather(lines, 3.5)
   const props = new T.Group()
   props.add(g, lines)
   scene.add(props)
