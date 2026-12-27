@@ -36,12 +36,9 @@ jobs:
         if: ${{ !cancelled() }}
 
   browser:
-    name: Offline game in Chrome (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-26]
-    runs-on: ${{ matrix.os }}
+    name: Offline game in Chrome
+    # The Linux runner has no GPU. Software rendering stalls for over a second, which pauses the game.
+    runs-on: macos-26
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,7 +52,7 @@ jobs:
       # Download this from the run page, unzip it and open index.html to play the change.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: realcar-playable-${{ matrix.os }}
+          name: realcar-playable
           path: dist/index.html
           retention-days: 14
       - run: npm run test:browser

@@ -9,7 +9,8 @@ Use the Node version in [.nvmrc](.nvmrc) and the commands in the [README](README
 ## Branches and parallel sessions
 
 - Give each session its own branch and Git worktree. Leave the main checkout's uncommitted work alone, because another session may own it.
-- Merge to `main` through a pull request once [Checks](.github/workflows/checks.yml) pass. GitHub does not enforce this on the current plan. Do not push to `main` directly.
+- Merge to `main` through a pull request once [Checks](.github/workflows/checks.yml) pass. GitHub blocks direct pushes to `main` and merges with failing checks.
+- This repository is public. Keep credentials, personal details and private paths out of commits, pull requests and logs.
 - Before starting, compare the files you expect to change with open pull requests and other worktrees. Split the work by file where possible.
 
 ## Engineering conventions
@@ -23,4 +24,4 @@ Use the Node version in [.nvmrc](.nvmrc) and the commands in the [README](README
 
 ## Verification
 
-For documentation, run `npm test`, which checks relative links, image paths and heading anchors, and review the staged diff. For implementation, run the type check, tests, production build and browser test. Checks repeats them on every pull request, with the headless ones on Linux and Windows. Graphics there are software-rendered, so its timings are not performance results. Cover physics changes with repeatable inputs and measured results. Report hardware, browser, resolution, number of views and frame times for performance claims. Distinguish physical controller tests from synthetic input. Record anything untested.
+For documentation, run `npm test`, which checks relative links, image paths and heading anchors, and review the staged diff. For implementation, run the type check, tests, production build and browser test. Checks repeats them on every pull request, with the headless ones on Linux and Windows and the browser test on a hosted Mac. Its timings are not performance results. Cover physics changes with repeatable inputs and measured results. Report hardware, browser, resolution, number of views and frame times for performance claims. Distinguish physical controller tests from synthetic input. Record anything untested.
