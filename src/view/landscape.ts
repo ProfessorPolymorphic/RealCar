@@ -30,7 +30,7 @@ export function pavement() {
     for (let j = 0; j < 1024; j++)
       for (let i = 0; i < 1024; i++) {
         const k = (j * 1024 + i) * 4
-        const shade = 42 + random() * 46 + fields.reduce((n, f) => n + f(i / 1024, j / 1024) * 9, 0)
+        const shade = 37 + random() * 63 + fields.reduce((n, f) => n + f(i / 1024, j / 1024) * 11, 0)
         image.data.set([shade, shade + 1, shade + 3, 255], k)
       }
     c.putImageData(image, 0, 0)
@@ -38,10 +38,30 @@ export function pavement() {
       c.fillStyle = 'rgba(52,40,32,0.06)'
       c.fillRect(random() * 1024, random() * 1024, random() * 13, random() * 184)
     }
+    // Short branching cracks and worn aggregate. Leave the tile edges continuous.
+    for (let i = 0; i < 65; i++) {
+      let x = random() * 1024,
+        y = random() * 1024
+      let angle = random() * Math.PI * 2
+      c.beginPath()
+      c.moveTo(x, y)
+      for (let j = 0; j < 16; j++) {
+        angle += random() - 0.5
+        x += Math.cos(angle) * random() * 11
+        y += Math.sin(angle) * random() * 11
+        c.lineTo(x, y)
+      }
+      c.lineWidth = 3
+      c.strokeStyle = '#cabc9a20'
+      c.stroke()
+      c.lineWidth = 1.4
+      c.strokeStyle = '#15120d7f'
+      c.stroke()
+    }
   })
   map.wrapS = map.wrapT = T.RepeatWrapping
   map.repeat.set(100, 100)
-  return new T.MeshStandardMaterial({ map, roughness: 1 })
+  return new T.MeshStandardMaterial({ map, roughness: 0.86, bumpMap: map, bumpScale: 0.012 })
 }
 
 function skyTexture() {
@@ -52,9 +72,9 @@ function skyTexture() {
   const sky = texture(w, h, (c) => {
     const gradient = c.createLinearGradient(0, 0, 0, h)
     gradient.addColorStop(0, '#125297')
-    gradient.addColorStop(0.35, '#328add')
-    gradient.addColorStop(0.462, '#97d0f3')
-    gradient.addColorStop(0.5, '#ffe9cb')
+    gradient.addColorStop(0.35, '#186db2')
+    gradient.addColorStop(0.454, '#60afe4')
+    gradient.addColorStop(0.497, '#ffe6c3')
     gradient.addColorStop(0.52, '#977960')
     gradient.addColorStop(0.68, '#524544')
     gradient.addColorStop(1, '#272123')
@@ -65,11 +85,11 @@ function skyTexture() {
       for (let i = 0; i < w; i++) {
         const k = (j * w + i) * 4
         const alt = (h / 2 - j) / h
-        const v = 0.065 / (alt + 0.025)
+        const v = 0.17 / (alt + 0.021)
         let value = 0
-        for (let n = 0; n < fields.length; n++) value += 0.61 ** n * fields[n](i / w, v * 0.33)
-        const strength = T.MathUtils.smoothstep(value, 1.36, 1.95) * Math.min(0.88, alt * 17)
-        const color = 211 + value * 21
+        for (let n = 0; n < fields.length; n++) value += 0.61 ** n * fields[n]((i / w) * 4, v * 0.19)
+        const strength = T.MathUtils.smoothstep(value, 1.28, 1.61) * Math.min(0.95, alt * 31)
+        const color = 128 + value * 77
         for (let ch = 0; ch < 3; ch++) img.data[k + ch] = T.MathUtils.lerp(img.data[k + ch], color, strength)
       }
     c.putImageData(img, 0, 0)
@@ -82,12 +102,36 @@ export function landscape(scene: T.Scene) {
   const sky = skyTexture()
   scene.background = sky
   scene.environment = sky
-  scene.environmentIntensity = 0.52
-  scene.fog = new T.FogExp2(0xf2d7bc, 0.00122)
+  scene.environmentIntensity = 0.68
+  scene.fog = new T.FogExp2(0xeacfba, 0.00108)
   const random = randomSource(322)
   const vertices: number[] = [],
     colors: number[] = []
-  const material = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, flatShading: true })
+  // Lithified layers vary in color and erode at different rates.
+  const fields = [4, 10, 25, 56, 125, 250].map((n) => noise(n, random))
+  const rock = texture(512, 512, (ctx) => {
+    const image = ctx.createImageData(512, 512)
+    for (let y = 0; y < 512; y++) {
+      const seam = random() * 12 + (Math.sin(y * 0.117) > 0.8 ? 28 : 0)
+      for (let x = 0; x < 512; x++) {
+        const u = x / 512,
+          v = y / 512
+        const height = v + fields[1](u, v) * 0.034
+        const grit = fields.reduce((sum, field, i) => sum + (field(u, height) - 0.5) * (60 - 5 * i), 0)
+        const stratum = Math.sin(83 * height) + Math.sin(268 * height)
+        const tone = 208 + grit + stratum * 13 - seam + random() * 24
+        image.data.set([tone, tone, tone, 255], (y * 512 + x) * 4)
+      }
+    }
+    ctx.putImageData(image, 0, 0)
+  })
+  rock.wrapS = rock.wrapT = T.RepeatWrapping
+  const material = new T.MeshStandardMaterial({
+    map: rock,
+    vertexColors: true,
+    side: T.DoubleSide,
+    flatShading: true,
+  })
   const rockColors = [0xb97d56, 0xaa6045, 0xc2744c, 0xac5940, 0xdd9262, 0x914e39, 0xbb6746, 0xc8875e]
   // Broken rings with a common profile give the sandstone cliffs their strata.
   for (let n = 0; n < 66; n++) {
@@ -95,29 +139,35 @@ export function landscape(scene: T.Scene) {
     const distance = 650 + random() * 265
     const x = distance * Math.cos(angle),
       z = distance * Math.sin(angle)
-    const height = 32 + random() ** 2 * 130
+    const height = 28 + random() ** 2 * 105
     const width = 85 + random() * 148
-    const sides = 45
+    const sides = 84
     const ring = Array.from({ length: sides }, (_, i) => {
       const a = (i * 2 * Math.PI) / sides
-      const r = width * (0.85 + random() * 0.23)
-      return [r * Math.sin(a), r * Math.cos(a), random() * 0.077]
+      const r = width * (0.9 + Math.sin(7 * a) * 0.05 + Math.sin(19 * a) * 0.034 + random() * 0.1)
+      return [r * Math.sin(a), r * Math.cos(a), random() * 0.044 + Math.sin(3 * a) * 0.036]
     })
     let last: number[][] = []
     const profile = [
       [-0.18, 1.25],
+      [0.13, 0.96],
       [0.31, 0.81],
       [0.35, 0.78],
       [0.39, 0.78],
       [0.47, 0.74],
       [0.5, 0.73],
+      [0.69, 0.7],
+      [0.73, 0.67],
       [0.88, 0.66],
       [0.94, 0.61],
       [1, 0.6],
       [1, 0],
     ]
     profile.forEach(([h, r], level) => {
-      const next = ring.map(([dx, dz, dy]) => [x + dx * r, height * (h + dy * r), z + dz * r])
+      const next = ring.map(([dx, dz, dy]) => {
+        const radius = r * (1 + (random() - 0.5) * 0.039)
+        return [x + dx * radius, height * (h + dy * r), z + dz * radius]
+      })
       if (level)
         for (let i = 0; i < sides; i++) {
           const j = (i + 1) % sides
@@ -133,6 +183,26 @@ export function landscape(scene: T.Scene) {
   const cliffs = new T.BufferGeometry()
   cliffs.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   cliffs.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  const uv: number[] = []
+  for (let i = 0; i < vertices.length; i += 3)
+    uv.push((vertices[i] + vertices[i + 2]) / 83, vertices[i + 1] / 65)
+  cliffs.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   cliffs.computeVertexNormals()
   mesh(scene, material, cliffs)
+
+  // A low belt of broken rock beyond the outer crash barriers.
+  const foothills = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshStandardMaterial(), 1800)
+  const stone = new T.Object3D()
+  for (let i = 0; i < foothills.count; i++) {
+    const d = 525 + random() * 72,
+      along = random() * 1140 - 570
+    const sign = i % 2 ? 1 : -1
+    stone.position.set(i % 4 < 2 ? sign * d : along, -1, i % 4 < 2 ? along : sign * d)
+    stone.rotation.y = random() * Math.PI
+    stone.scale.set(4 + random() * 20, 1.5 + random() ** 3 * 14, 5 + random() * 13)
+    stone.updateMatrix()
+    foothills.setMatrixAt(i, stone.matrix)
+    foothills.setColorAt(i, new T.Color(i % 3 ? 0x936443 : 0x786440).multiplyScalar(0.6 + random() * 0.65))
+  }
+  scene.add(foothills)
 }

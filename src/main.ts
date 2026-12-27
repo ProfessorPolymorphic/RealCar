@@ -36,11 +36,11 @@ function comparison(results: Result[]) {
 }
 
 async function start() {
-  await Promise.all([R.init(), document.fonts.load('italic 800 36px "Barlow Condensed"')])
+  await Promise.all([R.init(), document.fonts.load('700 36px Barlow')])
   const scene = el('scene') as HTMLCanvasElement
   const view = new View(scene)
   const scenario = new URLSearchParams(location.search).get('benchmark')
-  if (scenario && ['solo', 'solo-half', 'fleet', 'quad'].includes(scenario)) {
+  if (scenario && ['solo', 'solo-half', 'fleet', 'split', 'quad'].includes(scenario)) {
     el('loading').hidden = true
     return benchmark(view, scenario, el('loading'))
   }
@@ -49,6 +49,7 @@ async function start() {
   let arena: DuelScreen | undefined
   let player: Build = 'Bruiser'
   let swivel = false
+  let split = false
   let grounds: Grounds, clock: FixedClock
   let current: Pose, previous: Pose
   let paused = false,
@@ -58,7 +59,9 @@ async function start() {
   let helpOpen = false
   let trial: Trial | undefined
   const results: Result[] = []
-  const input = new Input(scene, action, () => pause(true))
+  const suspend = () => pause(true)
+  const input = new Input(scene, action, suspend)
+  const [first] = input.stations
 
   function pause(value: boolean, help = false, keepDriving = false) {
     if (value && (arena?.selecting || arena?.over)) return
@@ -78,8 +81,8 @@ async function start() {
     const car = grounds.cars[0]
     current = previous = car.snapshot()
     view.coupe.configure(setup)
-    view.center(true)
-    view.render(previous, current, 0, 0, 0, 0, false)
+    view.cameras[0].center(true)
+    view.render(previous, current, 0, 0, first, false)
     input.clear(keepKeys)
     braking = false
     last = alpha = 0
@@ -102,6 +105,8 @@ async function start() {
     const restart = fight && arena && !arena.selecting && !arena.over
     pause(false, false, restart)
     input.combat = duel
+    input.split = duel && split
+    main.classList.toggle('split', input.split)
     input.selecting = duel && !fight
     main.classList.toggle('fighting', duel)
     main.classList.toggle('selecting', duel && !fight)
@@ -126,7 +131,7 @@ async function start() {
     if (mode === 'fight' && arena) arena.start()
     else {
       grounds.free()
-      arena = new DuelScreen(player, swivel)
+      arena = new DuelScreen(player, swivel, split)
     }
     grounds = arena.game.match.grounds
     current = previous = arena.current[0]
@@ -136,7 +141,9 @@ async function start() {
     braking = false
   }
 
-  function action(key: MenuAction) {
+  function action(key: MenuAction, side: 0 | 1 = 0) {
+    const camera = view.cameras[side]
+    const station = input.stations[side]
     if (key === 'duel') {
       if (arena && !arena.selecting && !arena.over && !paused) return pause(true)
       return switchMode(arena ? 'practice' : 'setup')
@@ -145,7 +152,8 @@ async function start() {
     if (arena?.selecting) {
       if (key === 'pause') return switchMode('practice')
       if (key === 'fight' || key === 'reset') return switchMode('fight')
-      if (key === 'build') player = player === 'Bruiser' ? 'Flanker' : 'Bruiser'
+      if (key === 'players') split = !split
+      else if (key === 'build') player = player === 'Bruiser' ? 'Flanker' : 'Bruiser'
       else if (key === 'mount') swivel = !swivel
       else if (key === 'bruiser' || key === 'flanker') player = key === 'bruiser' ? 'Bruiser' : 'Flanker'
       else if (key === 'pivot' || key === 'fixed') swivel = key === 'pivot'
@@ -170,12 +178,12 @@ async function start() {
         reset(false, !trial)
         break
       case 'center':
-        input.dx = input.dy = 0
-        view.center()
+        station.dx = station.dy = 0
+        camera.center()
         break
       case 'camera':
-        if (view.orbit) view.center()
-        else view.orbit = true
+        if (camera.orbit) camera.center()
+        else camera.orbit = true
         break
       case 'trial':
         reset(!trial)
@@ -203,7 +211,7 @@ async function start() {
       braking = arena.brakes[0]
       return
     }
-    const cmd = trial?.command() ?? input.command()
+    const cmd = trial?.command() ?? first.command()
     grounds.step([cmd])
     previous = current
     current = grounds.cars[0].snapshot()
@@ -254,7 +262,7 @@ async function start() {
     const elapsed = last ? (now - last) / 1000 : 0
     last = now
     if (elapsed > 1 && grounds.tick > 0) pause(true)
-    input.poll(action, Math.min(0.1, elapsed))
+    input.poll(action, Math.min(0.1, elapsed), suspend)
     if (!paused) {
       const before = performance.now(),
         startTick = grounds.tick
@@ -263,13 +271,13 @@ async function start() {
       if (ticks && !el('data').hidden) telemetry(elapsed * 1000, (performance.now() - before) / ticks)
       if (arena?.selecting) el('pad-guide').hidden = !input.connected
       if (arena) arena.draw(view, input, alpha, elapsed)
-      else view.render(previous, current, alpha, elapsed, input.dx, input.dy, braking)
-      input.dx = input.dy = 0
+      else view.render(previous, current, alpha, elapsed, first, braking)
+      for (const station of input.stations) station.dx = station.dy = 0
       show('speed', Math.round(Math.abs(current.speed) * 3.6))
       show('rpm', Math.round(current.rpm))
       show('gear', current.gear < 0 ? 'R' : current.gear)
       show('brakes', braking ? 'Brake' : 'Auto')
-      show('camera', view.orbit ? 'Orbit' : 'Chase')
+      show('camera', view.cameras[0].orbit ? 'Orbit' : 'Chase')
       if (trial) show('notice', setup + '  /  ' + trial.phase)
       revs.forEach((v, i) => v.classList.toggle('on', i < current.rpm / 250))
     }

@@ -14,13 +14,19 @@ Build a desktop browser driving test with TypeScript, Vite, Three.js and Rapier.
 
 Try two presets in a small yard with one fixed gun, a limited-arc alternative, directional armor, simple damage and one pursuing AI. Add two-player split-screen, a match clock, a result and immediate rematch.
 
-**Progress** — The [solo duel](../README.md#first-duel) is playable offline. Two-player split-screen, tuning and playtesting remain before the garage.
+**Progress** — [Solo and two-player duels](../README.md#first-duel) are playable offline. The HUD uses one upright type family and keeps key lists in Controls. Physical controller checks, balance tuning and the human playtest remain open.
 
 **Check** — use the [duel playtest](game-design.md). Look for different tactics, understood losses and voluntary rematches. Address camera confusion and helpless endgames here.
 
+## v0.25 — First graphics upgrade
+
+This is a design milestone between the duel and the garage. Use the [No. 27 references](design/visual-direction.md) to improve the car silhouette, wheels, surfaces, lighting, shadows and terrain while preserving the fixed-tick simulation and offline build. The first pass uses original Three.js geometry and generated materials in both playable modes.
+
+**Check** — inspect the wheel openings, bodywork and mounted hardware in orbit and at the duel setup. Read the road, opponents and instruments from both sides of a split-screen match. Compare the [frame times](design/performance-targets.md) for one, two and four views and repeat the driving trials. Review the look in motion with players before settling the close-up detail for the garage.
+
 ## v0.3 — The Engineering Garage
 
-Expose the parts model through a spatial editor. Include hardpoints, placement volumes, individual armor panels, clearance feedback, power, cost, axle loads, saved blueprints and rapid test drives.
+Expose the parts model through a spatial editor with detailed, individually selectable mechanical components. Include hardpoints, placement volumes, individual armor panels, clearance feedback, power, cost, axle loads, saved blueprints and rapid test drives.
 
 **Check** — build two viable cars on the same chassis. Save, reload and verify that placements, derived values and handling survive the round trip.
 
@@ -38,7 +44,7 @@ Expand ammunition, weapon classes, recoil, pivots, turrets, sights, targeting co
 
 ## v0.6 — The Arena
 
-Target the first public playtest here. Add four-car matches, multiple arenas, AI skill and personality, up to four local views, cooperative stations, budgets, configurable rules, spectator cameras, statistics and basic replays.
+Target the first public playtest here. Refine arena lighting and environmental effects. Add four-car matches, multiple arenas, AI skill and personality, up to four local views, cooperative stations, budgets, configurable rules, spectator cameras, statistics and basic replays.
 
 **Check** — complete and restart solo, split-screen and shared-vehicle matches. Measure the busiest four-view scene. Confirm that each station controls only its assigned equipment.
 

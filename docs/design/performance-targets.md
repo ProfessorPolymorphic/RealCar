@@ -47,3 +47,19 @@ Build `0.1.0-dev.2` used the same machine, power mode, browser, resolution, grap
 | Quad | 4 | 4 | 16.7 / 16.7 / 16.8 | 60.0 | 0.22 | 29 |
 
 Every car finished at Z = −121.682030 m. No simulation time was dropped. The coarse heap counter reported zero change. The higher solo tick cost (0.40 ms vs 0.23 ms) warrants repeat sampling before attributing the difference to tire calculations. The same measurement limits apply.
+
+## First graphics pass
+
+Build `0.2.0-dev.1`, 27 December 2026. MacBook Pro Mac16,7, Apple M4 Pro (14 CPU cores, integrated GPU via ANGLE Metal), 48 GB, macOS 26.7.5, battery power, power mode 0. Headless Chrome 159.0.8154.113, WebGL 2, 1920 × 1080 combined at pixel ratio 1. Antialiasing, a 2048² PCF sun shadow map, procedural environment lighting, clearcoat, surface wear, asphalt relief and detailed cliffs were enabled.
+
+The [same driving route](#first-benchmark) now includes two cars with two side-by-side 960 × 1080 views. Each camera follows its own car. Each row represents one run with the browser frame cap.
+
+| Run | Cars | Views | Median / p95 / p99 ms | Mean FPS | Mean tick ms | Multi-tick frames |
+| --- | --- | --- | --- | --- | --- | --- |
+| Solo | 1 | 1 | 16.7 / 16.7 / 16.8 | 60.0 | 0.30 | 0 |
+| Half-rate | 1 | 1 | 33.3 / 33.4 / 33.4 | 30.0 | 0.25 | 211 |
+| Fleet | 4 | 1 | 16.7 / 16.8 / 16.8 | 60.0 | 0.32 | 3 |
+| Split | 2 | 2 | 16.7 / 16.7 / 16.8 | 60.0 | 0.21 | 5 |
+| Quad | 4 | 4 | 16.7 / 16.7 / 16.8 | 60.0 | 0.18 | 14 |
+
+All cars finished at Z = −121.682030 m with zero dropped time. The coarse heap delta was zero in each run. These frame intervals exclude the HUD and do not establish GPU headroom, sustained performance or frame times during combat. Other hardware, Windows and physical controllers remain untested.

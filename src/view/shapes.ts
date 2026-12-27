@@ -73,7 +73,7 @@ export function sign(text: string, bg: string, ink: string, size = 100) {
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, 512, 128)
     ctx.fillStyle = ink
-    ctx.font = 'italic 800 ' + size + 'px "Barlow Condensed", sans-serif'
+    ctx.font = '700 ' + size + 'px "Barlow", sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText(text, 256, 64 + size * 0.35, 490)
   })

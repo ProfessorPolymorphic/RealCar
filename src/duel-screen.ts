@@ -40,18 +40,21 @@ export class DuelScreen {
   readonly game: ReturnType<typeof yard>
   private ai: Pursuit
   private hits: [Hit?, Hit?] = []
-  private shots = 0
-  private landed = 0
+  private shots = [0, 0]
+  private landed = [0, 0]
+  readonly split: boolean
   brakes: Pair<boolean> = [false, false]
   previous: Pair<Pose>
   current: Pair<Pose>
   selecting = true
 
-  constructor(player: Build, swivel: boolean) {
+  constructor(player: Build, swivel: boolean, split: boolean) {
+    this.split = split
     this.game = yard(player, swivel)
     this.ai = new Pursuit(this.game.match.duel)
     this.previous = this.current = this.game.match.poses()
     for (const [key, pressed] of Object.entries({
+      players: split,
       bruiser: player === 'Bruiser',
       flanker: player === 'Flanker',
       fixed: !swivel,
@@ -67,8 +70,17 @@ export class DuelScreen {
         ? 'Right-drag or use Q / E to aim. Hold F or left click to fire. Middle-click to recenter.'
         : 'Steer with A / D to line up the gun. Hold F or left click to fire. Use W / S to drive and brake.',
     )
-    show('driver', '27 · ' + player)
-    show('opponent', this.game.rival + ' · 84')
+    show('players', split ? 'Two players' : 'Solo vs AI')
+    show('car-label', split ? 'Player 1' : 'Your car')
+    if (split)
+      show(
+        'instruction',
+        'Player 2 drives the ' +
+          this.game.rival +
+          ' with the first gamepad or arrow keys. Use / to fire and comma or period to aim.',
+      )
+    show('driver', (split ? 'P1 ' : '27 ') + player)
+    show('opponent', this.game.rival + (split ? ' P2' : ' 84'))
   }
 
   get over() {
@@ -82,7 +94,8 @@ export class DuelScreen {
     }
     this.selecting = false
     this.hits = []
-    this.shots = this.landed = 0
+    this.shots = [0, 0]
+    this.landed = [0, 0]
     this.brakes = [false, false]
     this.previous = this.current = this.game.match.poses()
   }
@@ -90,21 +103,24 @@ export class DuelScreen {
   step(input: Input, view: View) {
     if (this.selecting || this.over) return
     const { match } = this.game
-    const [player] = this.current
-    const angle = view.look
-    const aim = toWorld(player.rotation, { x: Math.sin(angle), y: 0, z: -Math.cos(angle) })
-    const human = { drive: input.command(), gun: { aim, fire: input.fire } }
-    const bot = this.ai.drive(match.grounds, this.current)
-    const { impacts, reports } = match.step([human, bot])
+    const crew = (side: 0 | 1) => {
+      const station = input.stations[side]
+      const angle = view.cameras[side].yaw
+      const aim = toWorld(this.current[side].rotation, { x: Math.sin(angle), y: 0, z: -Math.cos(angle) })
+      return { drive: station.command(), gun: { aim, fire: station.fire } }
+    }
+    const first = crew(0)
+    const second = this.split ? crew(1) : this.ai.drive(match.grounds, this.current)
+    const { impacts, reports } = match.step([first, second])
     this.previous = this.current
     this.current = match.poses()
-    this.brakes = [braking(human.drive, this.current[0]), braking(bot.drive, this.current[1])]
+    this.brakes = [braking(first.drive, this.current[0]), braking(second.drive, this.current[1])]
     for (const impact of impacts) {
-      if (impact.shot.shooter === 0) this.shots++
+      this.shots[impact.shot.shooter]++
       view.impact(impact)
     }
     for (const report of reports) {
-      if (report.target === 1) this.landed++
+      this.landed[1 - report.target]++
       this.hits[report.target] = { report, tick: match.duel.tick }
     }
     if (this.over) {
@@ -118,10 +134,15 @@ export class DuelScreen {
     const result = match.duel.result!
     const face = this.hits[result.winner === 0 ? 1 : 0]?.report.face
     const message = resultMessage(result, rival, face)
+    if (this.split && result.winner !== null) {
+      message.verdict = 'Player ' + (result.winner + 1) + ' wins'
+      message.reason = `The final shot broke through Player ${2 - result.winner}’s ${face} armor.`
+    }
     show('verdict', message.verdict)
     show('outcome', message.outcome)
     show('reason', message.reason)
-    show('summary', `${this.landed} hits  /  ${this.shots} shots`)
+    const stats = (i: number) => `${this.landed[i]} hits / ${this.shots[i]} shots`
+    show('summary', this.split ? 'P1   ' + stats(0) + '\nP2   ' + stats(1) : stats(0))
     el('finish').hidden = false
   }
 
@@ -135,20 +156,34 @@ export class DuelScreen {
       this.brakes,
       this.over ? 1 : alpha,
       elapsed,
-      input.dx,
-      input.dy,
+      input.stations,
+      this.split,
       this.selecting,
       this.over,
     )
     if (this.selecting) return
     const seconds = Math.ceil(remaining)
     show('timer', Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'))
-    show('trigger', !this.over && input.fire ? 'Firing' : 'Fire')
-    show('aim', swivel ? 'Pivot ' + Math.round((cars[0].offset * 180) / Math.PI) + '°' : 'Fixed gun')
+    show('trigger', !this.over && input.stations[0].fire ? 'Firing' : 'Fire')
+    const mount = (i: number) =>
+      swivel ? 'Pivot ' + Math.round((cars[i].offset * 180) / Math.PI) + '°' : 'Fixed gun'
+    show('aim', mount(0))
     const [own] = cars
     show('power', Math.round(own.mobility * 100) + '% torque')
     el('power').classList.toggle('damaged', own.mobility < 1)
     for (const side of [0, 1] as const) {
+      if (this.split) {
+        const { armor, mobility } = cars[side]
+        const pose = this.current[side]
+        show('speed-' + side, Math.round(Math.abs(pose.speed) * 3.6) + ' km/h')
+        show('aim-' + side, mount(side) + (input.stations[side].fire ? '   Firing' : ''))
+        show('camera-' + side, view.cameras[side].orbit ? 'Orbit' : 'Chase')
+        show(
+          'armor-' + side,
+          `Front ${armor.front}   Left ${armor.left}   Right ${armor.right}   Rear ${armor.rear}`,
+        )
+        show('power-' + side, Math.round(mobility * 100) + '% torque')
+      }
       const prefix = side ? 'enemy-' : ''
       const hp = cars[side].integrity
       show(prefix + 'hp', hp)
