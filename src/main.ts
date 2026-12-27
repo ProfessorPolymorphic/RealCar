@@ -82,8 +82,8 @@ async function start() {
     current = previous = car.snapshot()
     view.coupe.configure(setup)
     view.cameras[0].center(true)
-    view.render(previous, current, 0, 0, first, false)
     input.clear(keepKeys)
+    view.render(previous, current, 0, 0, first, false)
     braking = false
     last = alpha = 0
     show('preset', setup)
@@ -263,6 +263,7 @@ async function start() {
     last = now
     if (elapsed > 1 && grounds.tick > 0) pause(true)
     input.poll(action, Math.min(0.1, elapsed), suspend)
+    if (paused && input.split) show('pad-owner', input.padOwner || 'Hold A on a gamepad to check its player.')
     if (!paused) {
       const before = performance.now(),
         startTick = grounds.tick

@@ -1,3 +1,4 @@
+import { checkLocalInput } from './local-input.ts'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
@@ -23,7 +24,7 @@ try {
   // Keep a small resting signal on both triggers throughout startup, pause and reset.
   await page.addInitScript(() => {
     const buttons = Array.from({ length: 17 }, () => ({ value: 0.004, pressed: false }))
-    const pad = { buttons, axes: [0, 0, 0, 0], index: 0, connected: true, mapping: 'standard' }
+    const pad = { id: 'red', buttons, axes: [0, 0, 0, 0], index: 0, connected: true, mapping: 'standard' }
     Object.defineProperty(navigator, 'getGamepads', { value: () => [pad], configurable: true })
   })
   const pedal = (index: number, value: number) =>
@@ -45,6 +46,11 @@ try {
   await page.reload()
   await page.locator('main').waitFor()
   await page.waitForFunction(() => document.getElementById('overlay')!.hidden)
+  await neutralFrame()
+  await checkLocalInput(page)
+  console.log('Camera reset, split keyboard and gamepad ownership checks passed.')
+  await page.reload()
+  await page.locator('main').waitFor()
   await neutralFrame()
   await pedal(7, 1)
   await page.waitForFunction(() => Number(document.querySelector('#speed')!.textContent) > 15, null, {

@@ -3,6 +3,7 @@
 ## Unreleased — Local duel and first graphics pass
 
 - Added [two-player split-screen](README.md#two-players-on-one-screen) with independent cameras, aim and driving controls, shared match results and a rematch. The offline check covers keyboard input, two simulated gamepads and disconnection.
+- Fixed repeated menu actions on gamepad reassignment, restored controller assignments on reconnect where identifiable and added a player check to the pause screen. Fixed the Firefox slash shortcut conflict and cleared pending camera movement before reset.
 - Simplified the HUD and signs to upright Barlow, moved shortcuts into Controls and kept the UTF-8 declaration ahead of the embedded licenses.
 - Added a [graphics milestone](docs/roadmap.md) before the garage. Refined bodywork, wheels, paint, asphalt, trackside structures, cliffs, sky and shadows. Added a two-view benchmark.
 

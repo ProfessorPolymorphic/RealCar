@@ -27,7 +27,7 @@ At setup, use **Switch mode**, **2** or the left bumper to toggle between solo a
 | Look / request pivot | Q / E or right drag | Comma / period |
 | Camera / recenter | C / middle click | N / M |
 
-Pause, setup and restart apply to both players. Losing an assigned gamepad pauses the round. Release the controls before resuming. Either player can continue on the keyboard. Multiple simultaneous keys can be limited by the keyboard hardware.
+Pause, setup and restart apply to both players. Losing an assigned gamepad pauses the round. Returning pads are matched by model and browser index when possible. Two identical pads can be indistinguishable if their indices change. While paused, hold **A** on one pad at a time to see which player it controls. Release the controls before resuming. Buttons held when a pad first appears must be released and pressed again for menu actions. Either player can continue on the keyboard. Multiple simultaneous keys can be limited by the keyboard hardware.
 
 ## Proposed bindings for expanded equipment
 
