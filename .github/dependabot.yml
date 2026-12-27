@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      # Rapier stays on its own because an update can change handling.
+      three:
+        patterns: [three, '@types/three']
+      tooling:
+        dependency-type: development
+        exclude-patterns: ['@types/three']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
