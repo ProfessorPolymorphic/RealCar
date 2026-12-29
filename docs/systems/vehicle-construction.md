@@ -23,3 +23,13 @@ Use the same component descriptions for presets, the proving grounds and the gar
 Offer grid snapping, transparent or hidden panels, section and exploded views, and previews of weight distribution. Display the change from the previous build before installation. Permit a quick test drive and return without losing work.
 
 Save a schema version, catalog version, chassis ID, part IDs, transforms, links and station assignments. Recompute derived values when loading. Reject unknown definitions with useful diagnostics. Test the same plate in front and rear positions, an overlapping tank, an obstructed mount and a valid build over budget.
+
+## Current implementation
+
+The [parts catalog](../../src/parts/catalog.ts) holds one chassis and three parts: the V8, the driver and a 250 kg ballast plate. Each part records its kind, name, mass, occupied box, cost and attachment requirement. Costs are untuned placeholders. The attachment requirement uses the placement classes above and is not enforced yet.
+
+A [blueprint](../../src/parts/blueprint.ts) is plain JSON data with a schema version, catalog version, chassis ID and installed parts. Each installed part has its own ID, a catalog part ID, an optional label, and a position and rotation from the body origin. That origin lies midway between the axles, with +X right, +Y up and -Z forward.
+
+`derive` recomputes mass, center of mass, axle loads and total cost from a blueprint. It rejects unknown part or chassis IDs and unsupported versions with an error naming the problem. It does not check the shape of loaded data. Setups A to D are [preset blueprints](../../src/parts/presets.ts), and the simulation reads its mass boxes from the result.
+
+Service connections, damage states, links, station assignments, clearance checks and event limits remain to be built.

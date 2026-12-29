@@ -1,42 +1,32 @@
+import { derive } from '../parts/blueprint.ts'
+import { chassis, parts } from '../parts/catalog.ts'
+import { presets } from '../parts/presets.ts'
+
+export { gravity } from '../parts/blueprint.ts'
+
 // Body origin midway between axles. +X right, +Y up, -Z forward.
-export const gravity = 9.81
 export const dt = 1 / 60
 export const hullHalfWidth = 0.96
-export const axle = 1.36
+export const axle = chassis.coupe.axle
 export const radius = 0.34
 export const mount = 0.04
 export const rest = 0.34
 export const wheels = [-axle, axle].flatMap((z) => [-0.81, 0.81].map((x) => ({ x, y: mount, z })))
 
-export const setups = {
-  A: { name: 'Stock', mass: 0, y: 0, z: 0 },
-  B: { name: 'Front', mass: 250, y: 0, z: -1.2 },
-  C: { name: 'Rear', mass: 250, y: 0, z: 1.2 },
-  D: { name: 'Raised rear', mass: 250, y: 0.92, z: 1.2 },
+export type Setup = keyof typeof presets
+
+/** Name and ballast placement of each preset, read from its blueprint. */
+function summary(id: Setup) {
+  const ballast = presets[id].parts.find((p) => p.id === 'ballast')
+  if (!ballast) return { name: 'Stock', mass: 0, y: 0, z: 0 }
+  const { y, z } = ballast.position
+  return { name: ballast.label ?? id, mass: parts['ballast-250'].mass, y, z }
 }
-export type Setup = keyof typeof setups
+
+export const setups = { A: summary('A'), B: summary('B'), C: summary('C'), D: summary('D') }
 
 export function specification(id: Setup) {
-  const ballast = setups[id]
-  const parts = [
-    { name: 'Shell and running gear', mass: 1190, y: -0.06, z: 0.11, half: [0.92, 0.38, 2.2] },
-    { name: 'V8', mass: 235, y: 0, z: -1.25, half: [0.37, 0.29, 0.41] },
-    { name: 'Driver', mass: 75, y: 0.28, z: 0.04, half: [0.22, 0.35, 0.24] },
-  ]
-  if (ballast.mass) parts.push({ ...ballast, half: [0.52, 0.08, 0.28] })
-  const mass = parts.reduce((sum, p) => sum + p.mass, 0)
-  const center = (axis: 'y' | 'z') => parts.reduce((sum, p) => sum + p.mass * p[axis], 0) / mass
-  const front = (axle - center('z')) / (2 * axle)
-  return {
-    id,
-    parts,
-    mass,
-    y: center('y'),
-    z: center('z'),
-    front,
-    frontN: front * mass * gravity,
-    rearN: (1 - front) * mass * gravity,
-  }
+  return { id, ...derive(presets[id]) }
 }
 
 export const bumps = Array.from({ length: 12 }, (_, i) => ({
