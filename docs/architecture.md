@@ -15,6 +15,8 @@ The first target is a local match that can also run without a renderer. These bo
 | Commands | Input adapters | Per tick, player and station, including AI or playback |
 | Presentation | Local view | Camera, graphics quality, sound, controls and permitted displays |
 
+The catalog, blueprints and specification live in [src/parts](../src/parts/blueprint.ts). The [construction guide](systems/vehicle-construction.md#current-implementation) lists what they cover so far. The build validator currently checks only IDs and versions.
+
 Keep the saved design separate from the damaged runtime instance. An arena reset rebuilds from the same specification. Campaign rules explicitly commit losses and repairs after the match.
 
 ## One fixed tick

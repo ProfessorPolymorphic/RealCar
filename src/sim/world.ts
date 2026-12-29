@@ -25,10 +25,11 @@ export class Car {
       body,
     )
     // The mass-only boxes let Rapier combine offset inertia tensors. The hull is massless.
-    for (const { half, y, z, mass } of this.spec.parts) {
+    for (const { half, x, y, z, rotation, mass } of this.spec.parts) {
       world.createCollider(
         R.ColliderDesc.cuboid(half[0], half[1], half[2])
-          .setTranslation(0, y, z)
+          .setTranslation(x, y, z)
+          .setRotation(rotation)
           .setMass(mass)
           .setSensor(true)
           .setCollisionGroups(0),
