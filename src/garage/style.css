@@ -1,0 +1,68 @@
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-700.css';
+
+* { box-sizing: border-box }
+body {
+  --yellow: #ffca18;
+  margin: 0;
+  background: #13191f;
+  color: #f6f8fb;
+  font: 500 16px Barlow, sans-serif;
+  display: grid;
+  height: 100dvh;
+  grid-template: auto minmax(400px, 1fr) / 1fr clamp(310px, 25vw, 390px);
+}
+header, nav, .tools, section > div { display: flex; align-items: center }
+header {
+  grid-column: 1 / -1;
+  padding: 14px 22px;
+  background: #0d1217;
+  border-bottom: 1px solid #37414b;
+  gap: 14px;
+}
+strong { background: var(--yellow); color: #10151b; padding: 4px 12px; font-size: 25px }
+h1 { font-size: 23px; margin: 0 }
+nav { margin-left: auto; gap: 12px }
+nav b { width: 88px }
+button {
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  background: #222b34;
+  border: 1px solid #414e5a;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 10px 16px;
+}
+button:hover { border-color: white }
+button:focus-visible { outline: 3px solid white; outline-offset: 2px }
+button[aria-pressed=true] { background: var(--yellow); color: #10151b }
+#setups { display: flex; gap: 4px }
+ .tools { gap: 6px }
+main { position: relative; min-width: 0 }
+canvas { width: 100%; height: 100%; display: block; cursor: grab }
+canvas:active { cursor: grabbing }
+.tools, p { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap }
+.tools { bottom: 48px; padding: 6px; background: #10151bef; border-radius: 6px }
+p { bottom: 14px; margin: 0; text-shadow: 0 1px 4px black }
+aside { overflow: auto }
+section { padding: 20px 24px; border-bottom: 1px solid #37414b }
+h2 { font-size: 21px; margin: 0 0 14px }
+#parts { display: grid; gap: 6px }
+#parts button { text-align: left }
+#selected { color: var(--yellow) }
+section > div { margin-top: 8px; justify-content: space-between; font-variant-numeric: tabular-nums }
+section b { margin-left: auto }
+section span:not(:empty) { width: 86px; text-align: right; color: #70e7ed }
+small, h1 span { color: #aebcc9 }
+small { display: block; margin-top: 12px; font-size: 14px }
+.bar { background: #899fb5; margin-top: 18px }
+i { height: 7px; background: var(--yellow) }
+#split { font-size: 14px; white-space: pre }
+@media (max-width: 800px) {
+  body { grid-template: auto 55vh auto / 100% }
+  header { flex-wrap: wrap; padding: 10px }
+  nav { margin: auto }
+  button { padding: 9px; font-size: 14px }
+  p { font-size: 14px }
+}
