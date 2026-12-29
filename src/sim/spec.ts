@@ -1,4 +1,4 @@
-import { derive } from '../parts/blueprint.ts'
+import { derive, type Blueprint } from '../parts/blueprint.ts'
 import { chassis, parts } from '../parts/catalog.ts'
 import { presets } from '../parts/presets.ts'
 
@@ -14,6 +14,13 @@ export const rest = 0.34
 export const wheels = [-axle, axle].flatMap((z) => [-0.81, 0.81].map((x) => ({ x, y: mount, z })))
 
 export type Setup = keyof typeof presets
+
+/** Anything a car can be built from: a preset letter or a blueprint. */
+export type Design = Setup | Blueprint
+
+export function blueprintOf(design: Design): Blueprint {
+  return typeof design === 'string' ? presets[design] : design
+}
 
 /** Name and ballast placement of each preset, read from its blueprint. */
 function summary(id: Setup) {

@@ -1,6 +1,6 @@
 import R from '@dimforge/rapier3d-compat'
 import { idle, type DriverCommand } from '../sim/drive.ts'
-import type { Setup } from '../sim/spec.ts'
+import type { Design } from '../sim/spec.ts'
 import { Grounds, type Pose, type Layout } from '../sim/world.ts'
 import { Duel, type Hit, type HitReport, type Loadout, type Pair, type Shot, type Side } from './duel.ts'
 import { add, check, scale, type Vec3 } from './math.ts'
@@ -63,7 +63,7 @@ export function castShot(grounds: Grounds, shot: Shot): { impact: Impact; hit: H
 }
 
 export interface Arena extends Layout {
-  readonly setups: Pair<Setup>
+  readonly setups: Pair<Design>
 }
 
 /** A duel between two cars in the physics world. Call free() when finished with it. */

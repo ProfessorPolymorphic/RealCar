@@ -12,6 +12,8 @@ Start with one rigid chassis and four independent raycast wheels. Keep Rapier fo
 - Evaluate longitudinal slip, slip angle and combined grip under braking or acceleration on different surfaces. Apply brake, steering and tire failures where they occur.
 - Feed collision impulses and recoil through their physical locations. A force away from the center of mass should also affect rotation.
 
+[Car](../../src/sim/world.ts) builds from a preset letter or any [blueprint](vehicle-construction.md#current-implementation), alone or in a duel. Every part adds its mass at its installed position and rotation. [Tests](../../tests/blueprint-driving.test.ts) compare the mass, center of mass and inertia of off-center and turned plates with hand-derived values, check side-to-side wheel loads at rest and confirm that mirrored builds drive mirrored paths. Wheel positions, the collision hull and the engine's output still come from fixed values. Moving the engine changes the balance and leaves the drivetrain alone.
+
 ## Stock wheel evaluation
 
 The [tire calculation](../../src/sim/tires.ts) applies steering, drive and braking forces at each ground contact. Rapier 0.21.0 still runs the suspension, wheel rays, chassis and collisions. Its built-in motor, brake and side impulses are zero. Tests check for double-counting.
