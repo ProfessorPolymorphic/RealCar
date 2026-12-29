@@ -75,7 +75,8 @@ export class Match {
   private readonly arena?: Arena
 
   constructor(loadouts: Pair<Loadout>, starts: Pair<Start>, seconds: number, arena?: Arena) {
-    this.arena = arena
+    // Copy the designs, so editing one in the garage cannot change the car on a rematch.
+    this.arena = structuredClone(arena)
     this.duel = new Duel(loadouts, seconds)
     const placed = starts.every(({ x, z, heading }) => [x, z, heading].every(Number.isFinite))
     check(placed, 'start position and heading must be finite')
