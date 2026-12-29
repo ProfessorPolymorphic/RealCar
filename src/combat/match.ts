@@ -2,8 +2,16 @@ import R from '@dimforge/rapier3d-compat'
 import { idle, type DriverCommand } from '../sim/drive.ts'
 import type { Setup } from '../sim/spec.ts'
 import { Grounds, type Pose, type Layout } from '../sim/world.ts'
-import { Duel, type Hit, type HitReport, type Loadout, type Pair, type Shot } from './duel.ts'
+import { Duel, type Hit, type HitReport, type Loadout, type Pair, type Shot, type Side } from './duel.ts'
 import { add, check, scale, type Vec3 } from './math.ts'
+import {
+  findRecoverySpot,
+  placeRecoveredCar,
+  RecoveryTracker,
+  uprightHeading,
+  type OccupiedSpot,
+  type RecoveryStatus,
+} from './recovery.ts'
 import type { GunnerCommand } from './weapon.ts'
 
 /** Longest shot in meters, measured from the muzzle. An untuned placeholder until weapons have their own range. */
@@ -62,6 +70,7 @@ export interface Arena extends Layout {
 export class Match {
   readonly duel: Duel
   private readonly starts: Pair<Start>
+  private readonly rollover = new RecoveryTracker()
   private world: Grounds
   private readonly arena?: Arena
 
@@ -79,7 +88,7 @@ export class Match {
   }
 
   /** Advance one tick. Driving continues after the result so a wreck can roll to rest. */
-  step(crews: Pair<CrewCommand>): { impacts: Impact[]; reports: HitReport[] } {
+  step(crews: Pair<CrewCommand>): { impacts: Impact[]; reports: HitReport[]; recovered: Side[] } {
     const { duel, world } = this
     world.step([crews[0].drive, crews[1].drive], [duel.mobility(0), duel.mobility(1)])
     const poses = this.poses()
@@ -88,11 +97,16 @@ export class Match {
       casts.flatMap(({ hit }) => hit ?? []),
       poses,
     )
-    return { impacts: casts.map(({ impact }) => impact), reports }
+    const recovered = this.recover()
+    return { impacts: casts.map(({ impact }) => impact), reports, recovered }
   }
 
   poses(): Pair<Pose> {
     return [this.world.cars[0].snapshot(), this.world.cars[1].snapshot()]
+  }
+
+  recovery(): Pair<RecoveryStatus> {
+    return this.rollover.snapshot()
   }
 
   /** Rebuild the world as well as the rules, so no motion or contact carries over. */
@@ -100,10 +114,44 @@ export class Match {
     this.world.free()
     this.world = this.spawn()
     this.duel.rematch()
+    this.rollover.reset()
   }
 
   free() {
     this.world.free()
+  }
+
+  private recover(): Side[] {
+    const { duel, world } = this
+    if (duel.result !== null) {
+      this.rollover.reset()
+      return []
+    }
+    const sample = (side: Side) => {
+      const { body } = world.cars[side]
+      return {
+        rotation: body.rotation(),
+        linearVelocity: body.linvel(),
+        angularVelocity: body.angvel(),
+        destroyed: duel.mobility(side) === 0,
+      }
+    }
+    const due = this.rollover.update([sample(0), sample(1)], false)
+    if (!due.length) return []
+    const recovered: Side[] = []
+    const occupied: OccupiedSpot[] = []
+    for (const side of due) {
+      const car = world.cars[side]
+      const origin = car.body.translation()
+      const heading = uprightHeading(car.body.rotation())
+      const spot = findRecoverySpot(world, side, origin, heading, occupied)
+      if (!spot) continue
+      placeRecoveredCar(car, spot)
+      this.rollover.complete(side)
+      occupied.push({ handle: car.body.handle, spot })
+      recovered.push(side)
+    }
+    return recovered
   }
 
   private spawn() {

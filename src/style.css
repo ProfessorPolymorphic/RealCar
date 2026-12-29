@@ -762,3 +762,34 @@ main:not(.split) :is(.split-only, .divider, .instruments),
     font-size: 11px;
   }
 }
+.recovery {
+  position: absolute;
+  bottom: calc(var(--pad) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: #10161eef;
+  border-top: 3px solid var(--yellow);
+  border-radius: 4px;
+  color: var(--yellow);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.split .recovery {
+  bottom: calc(var(--pad) + 86px);
+  left: 25%;
+}
+.split #recovery-1 {
+  left: 75%;
+  border-color: #ff6145;
+}
+@media (max-width: 590px) {
+  .recovery {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .split .recovery {
+    bottom: calc(var(--pad) + 68px);
+  }
+}

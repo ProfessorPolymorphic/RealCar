@@ -1,6 +1,7 @@
 import type { HitReport, Pair, Result } from './combat/duel.ts'
 import { toWorld } from './combat/math.ts'
 import { Pursuit } from './combat/pursuit.ts'
+import type { RecoveryStatus } from './combat/recovery.ts'
 import { builds, yard, type Build } from './combat/yard.ts'
 import type { Input } from './input.ts'
 import type { DriverCommand } from './sim/drive.ts'
@@ -12,6 +13,12 @@ type Hit = { report: HitReport; tick: number }
 
 function braking(cmd: DriverCommand, pose: Pose) {
   return cmd.handbrake || (pose.gear < 0 ? cmd.throttle > 0 : cmd.brake > 0)
+}
+
+export function recoveryMessage(status: RecoveryStatus) {
+  if (!status.active) return ''
+  if (status.blocked) return 'Waiting to right'
+  return 'Righting in ' + Math.max(0.1, status.remaining).toFixed(1) + ' s'
 }
 
 export function resultMessage({ winner, reason }: Result, rival: Build, face?: HitReport['face']) {
@@ -98,6 +105,7 @@ export class DuelScreen {
     this.landed = [0, 0]
     this.brakes = [false, false]
     this.previous = this.current = this.game.match.poses()
+    el('recovery-0').hidden = el('recovery-1').hidden = true
   }
 
   step(input: Input, view: View) {
@@ -111,9 +119,13 @@ export class DuelScreen {
     }
     const first = crew(0)
     const second = this.split ? crew(1) : this.ai.drive(match.grounds, this.current)
-    const { impacts, reports } = match.step([first, second])
-    this.previous = this.current
-    this.current = match.poses()
+    const { impacts, reports, recovered } = match.step([first, second])
+    const next = match.poses()
+    this.previous = [
+      recovered.includes(0) ? next[0] : this.current[0],
+      recovered.includes(1) ? next[1] : this.current[1],
+    ]
+    this.current = next
     this.brakes = [braking(first.drive, this.current[0]), braking(second.drive, this.current[1])]
     for (const impact of impacts) {
       this.shots[impact.shot.shooter]++
@@ -143,12 +155,14 @@ export class DuelScreen {
     show('reason', message.reason)
     const stats = (i: number) => `${this.landed[i]} hits / ${this.shots[i]} shots`
     show('summary', this.split ? 'P1   ' + stats(0) + '\nP2   ' + stats(1) : stats(0))
+    el('recovery-0').hidden = el('recovery-1').hidden = true
     el('finish').hidden = false
   }
 
   draw(view: View, input: Input, alpha: number, elapsed: number) {
     const { match, swivel } = this.game
     const { cars, remaining, tick } = match.duel.snapshot()
+    const recovery = match.recovery()
     view.duel(
       this.previous,
       this.current,
@@ -172,6 +186,10 @@ export class DuelScreen {
     show('power', Math.round(own.mobility * 100) + '% torque')
     el('power').classList.toggle('damaged', own.mobility < 1)
     for (const side of [0, 1] as const) {
+      const status = recovery[side]
+      const showRecovery = !this.over && status.active && (side === 0 || this.split)
+      el('recovery-' + side).hidden = !showRecovery
+      if (showRecovery) show('recovery-' + side, recoveryMessage(status))
       if (this.split) {
         const { armor, mobility } = cars[side]
         const pose = this.current[side]
