@@ -26,7 +26,8 @@ export interface Blueprint {
   readonly parts: readonly InstalledPart[]
 }
 
-function supported(name: string, found: number, expected: number) {
+/** Throws unless a saved version matches this build. */
+export function supported(name: string, found: number, expected: number) {
   if (found !== expected) throw Error(`Unsupported ${name} version ${found}. This build supports ${expected}.`)
 }
 
