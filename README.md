@@ -27,7 +27,7 @@ Open the Vite URL in a WebGL 2 desktop browser. For offline play, run `npm run b
 
 1. Select **First duel** or press **V**. Pick the Bruiser for extra front armor or the lighter Flanker for acceleration. Your opponent gets the other car. Choose the gun mount for both cars and press **Enter**.
 2. Steer to aim the fixed gun. With the pivot, right-drag or tap **Q / E** to swing up to 15° either way. Chase holds the angle until you adjust it or middle-click to recenter. Press **C** for a wider look in orbit. Hold **F** or the left mouse button to fire. Watch the tracers and the hit reports below each car’s integrity bar.
-3. Protect any side whose armor reaches zero. Hits there now damage the hull. Below 50 integrity, engine torque drops to 55%. Knock out the opponent within 90 seconds or draw.
+3. Protect any side whose armor reaches zero. Hits there now damage the hull. Below 50 integrity, engine torque drops to 55%. Knock out the opponent within 90 seconds or draw. If you end up on your side or roof, hold still for three seconds and the car is set back on its wheels.
 4. Press **R** to restart or **Esc** to pause. Press **V** to leave from pause or results. During a live round, the first **V** pauses so you can still resume.
 
 On a standard gamepad, use **X** like **V**, the D-pad to change car and mount, **A** to start, the right stick to look and aim, the right bumper to fire and **View** to restart. Press **B** on pause or results to change setup.
@@ -48,8 +48,9 @@ Both modes include the [first graphics pass](docs/design/visual-direction.md#fir
 | `npm run preview` | Serve the last production build locally with Vite |
 | `npm run test:browser` | Test the built file offline with Playwright and installed Google Chrome |
 | `npm run benchmark` | Measure the built file in Chrome with one, two and four vehicles |
+| `npm run balance` | Play 160 AI-against-AI duels and print the [balance table](docs/design/duel-balance.md) |
 
-Run the build before browser checks. See [driving measurements](docs/design/proving-grounds.md#first-measurements), [frame times](docs/design/performance-targets.md) and [asset credits](docs/design/visual-direction.md#prototype-assets).
+Run the build before browser checks. The browser test runs only locally. To try the [garage inspection prototype](docs/design/garage-prototype.md), run `npm run dev` and open `/garage.html`. See [driving measurements](docs/design/proving-grounds.md#first-measurements), [frame times](docs/design/performance-targets.md) and [asset credits](docs/design/visual-direction.md#prototype-assets).
 
 ![Concept art of the yellow No. 27 with its hood and front wheel removed in the workshop](docs/concepts/01-garage.png)
 
