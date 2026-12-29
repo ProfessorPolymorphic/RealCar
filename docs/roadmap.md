@@ -28,7 +28,7 @@ This is a design milestone between the duel and the garage. Use the [No. 27 refe
 
 Expose the parts model through a spatial editor with detailed, individually selectable mechanical components. Include hardpoints, placement volumes, individual armor panels, clearance feedback, power, cost, axle loads, saved blueprints and rapid test drives.
 
-**Progress** — The [parts catalog and blueprint format](systems/vehicle-construction.md#current-implementation) are in place and supply the four existing setups. An [inspection prototype](design/garage-prototype.md) tests selecting parts in 3D. Driving a car from any blueprint, saving, clearance checks and editing remain open.
+**Progress** — The [parts catalog and blueprint format](systems/vehicle-construction.md#current-implementation) are in place and supply the four existing setups. The simulation can drive any blueprint, and blueprints can be validated, exported and saved in the browser. An [inspection prototype](design/garage-prototype.md) tests selecting parts in 3D. No screen connects these yet. Moving parts, clearance checks, save and load controls and test drives remain open.
 
 **Check** — build two viable cars on the same chassis. Save, reload and verify that placements, derived values and handling survive the round trip.
 

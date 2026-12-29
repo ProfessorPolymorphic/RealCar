@@ -3,6 +3,8 @@
 ## Unreleased — Garage foundations and duel recovery
 
 - Added a versioned [parts catalog and blueprints](docs/systems/vehicle-construction.md#current-implementation). Setups A to D are now blueprints with derived mass, center of mass, axle loads and placeholder cost. Driving is unchanged.
+- Cars and duels can now be built from any blueprint, including off-center and turned parts. Setups A to D drive exactly as before. No screen offers this yet.
+- Added [validation, JSON export and local saves](docs/systems/vehicle-construction.md#current-implementation) for blueprints, ready for the garage editor.
 - Added a development-only [garage inspection page](docs/design/garage-prototype.md) for selecting No. 27 parts in 3D and comparing axle loads across the four setups.
 - Added [rollover recovery](docs/systems/competition-rules.md#first-duel-rollover-recovery) to the duel. A flipped car is set back on its wheels after three seconds, with a countdown and no repairs.
 - Added a repeatable [AI-against-AI balance report](docs/design/duel-balance.md). The Bruiser wins all 160 rounds against the current pursuing driver. No balance values changed.
