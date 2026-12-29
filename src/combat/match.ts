@@ -144,7 +144,7 @@ export class Match {
       const car = world.cars[side]
       const origin = car.body.translation()
       const heading = uprightHeading(car.body.rotation())
-      const spot = findRecoverySpot(world, side, origin, heading, this.starts[side], occupied)
+      const spot = findRecoverySpot(world, side, origin, heading, occupied)
       if (!spot) continue
       placeRecoveredCar(car, spot)
       this.rollover.complete(side)

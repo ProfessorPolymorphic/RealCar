@@ -4,11 +4,13 @@ import type { Loadout, Pair, Side } from '../../src/combat/duel.ts'
 import { Match, type CrewCommand, type Start } from '../../src/combat/match.ts'
 import { toWorld, type Quat } from '../../src/combat/math.ts'
 import {
+  findRecoverySpot,
   isNearlyStill,
   isTipped,
   recoveryAngularSpeed,
   recoveryHeight,
   recoveryLinearSpeed,
+  recoveryReach,
   recoverySeconds,
   recoveryTicks,
   recoveryTilt,
@@ -101,6 +103,11 @@ describe('rollover recovery predicates and pure tracker', () => {
       expect(angleDiff(uprightHeading(mulQuat(yaw(h), roll(Math.PI))), h)).toBeLessThan(1e-6)
       expect(angleDiff(uprightHeading(mulQuat(yaw(h), roll(Math.PI / 2))), h)).toBeLessThan(1e-6)
       expect(angleDiff(uprightHeading(mulQuat(yaw(h), pitch(Math.PI / 2))), h)).toBeLessThan(1e-6)
+      // A settled car rests slightly past vertical, where its nose points backward.
+      for (const past of [88, 90.5, 92]) {
+        expect(angleDiff(uprightHeading(mulQuat(yaw(h), pitch(degrees(-past)))), h)).toBeLessThan(1e-6)
+        expect(angleDiff(uprightHeading(mulQuat(yaw(h), pitch(degrees(past)))), h)).toBeLessThan(1e-6)
+      }
     }
   })
 
@@ -256,25 +263,33 @@ describe('rollover recovery in Match', () => {
     ).toBe(false)
   })
 
-  it('falls back to start when boxed in by walls, and never overlaps when simultaneous recovery occurs', () => {
-    const { match } = yard('Flanker', false)
-    open.push(() => match.free())
-    // Build a tight static cage around (0, 0) so no local ring spot around (0, 0) is reachable.
-    const w = match.grounds.world
-    w.createCollider(R.ColliderDesc.cuboid(0.5, 1.5, 4).setTranslation(1.8, 0.75, 0))
-    w.createCollider(R.ColliderDesc.cuboid(0.5, 1.5, 4).setTranslation(-1.8, 0.75, 0))
-    w.createCollider(R.ColliderDesc.cuboid(4, 1.5, 0.5).setTranslation(0, 0.75, 3))
-    w.createCollider(R.ColliderDesc.cuboid(4, 1.5, 0.5).setTranslation(0, 0.75, -3))
-    tipCar(match, 0, Math.PI / 2, 0.25, 0, 0)
-    for (let i = 1; i < recoveryTicks; i++) match.step([parked, parked])
+  it('stays close by when pinned in a corner beside the other car', () => {
+    for (const heading of [0, 0.4, 0.8, 1.2, Math.PI / 2, 2, 2.4, 2.8]) {
+      for (const rival of [0, 0.8, Math.PI / 2, 2.4]) {
+        const { match } = yard('Bruiser', false)
+        open.push(() => match.free())
+        const [car, other] = match.grounds.cars.map(({ body }) => body)
+        tipCar(match, 0, Math.PI, heading, 42.4, 41.5)
+        other.setTranslation({ x: 39.3, y: other.translation().y, z: 40.4 }, true)
+        other.setRotation(yaw(rival), true)
+        // Rapier queries see a moved car only after a step.
+        match.step([parked, parked])
+        const from = car.translation()
+        const beside = other.translation()
+        const spot = findRecoverySpot(match.grounds, 0, from, heading)
+        expect(spot, `heading ${heading}, rival ${rival}`).not.toBeNull()
+        expect(Math.hypot(spot!.x - from.x, spot!.z - from.z)).toBeLessThanOrEqual(recoveryReach)
+        const parkedRival = { x: beside.x, z: beside.z, heading: uprightHeading(other.rotation()) }
+        expect(spotsOverlap(spot!, parkedRival)).toBe(false)
+        const reachX = 0.96 * Math.abs(Math.cos(heading)) + 2.26 * Math.abs(Math.sin(heading))
+        const reachZ = 0.96 * Math.abs(Math.sin(heading)) + 2.26 * Math.abs(Math.cos(heading))
+        expect(Math.abs(spot!.x) + reachX).toBeLessThan(halfYard)
+        expect(Math.abs(spot!.z) + reachZ).toBeLessThan(halfYard)
+      }
+    }
+  })
 
-    const { recovered } = match.step([parked, parked])
-    expect(recovered).toEqual([0])
-    const pos = match.grounds.cars[0].body.translation()
-    // Yard start for side 0 is (0, 19).
-    expect(pos.x).toBeCloseTo(0, 2)
-    expect(pos.z).toBeCloseTo(19, 2)
-
+  it('never overlaps when both cars recover on the same tick', () => {
     // Simultaneous recovery of two cars tipped right next to each other must not overlap.
     const pair = makeMatch([
       { x: 100, z: 100, heading: 0 },

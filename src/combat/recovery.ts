@@ -27,22 +27,19 @@ const boxHalfZ = hullHalfLength + recoveryClearance
 const boxCenterY = 0.84
 const upLimit = Math.cos(recoveryTilt)
 
-/**
- * Deterministic fallback search when the car's own spot is blocked:
- * expanding rings in meters, checking cardinal directions first (straight away from
- * axis-aligned walls) and then diagonals.
- */
-export const recoveryFallbackRadii = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6] as const
-const fallbackDirections: readonly (readonly [number, number])[] = [
-  [1, 0],
-  [-1, 0],
-  [0, 1],
-  [0, -1],
-  [Math.SQRT1_2, Math.SQRT1_2],
-  [-Math.SQRT1_2, Math.SQRT1_2],
-  [Math.SQRT1_2, -Math.SQRT1_2],
-  [-Math.SQRT1_2, -Math.SQRT1_2],
-]
+/** Farthest a recovering car may be moved to find a clear spot, in meters. */
+export const recoveryReach = 8
+const gridStep = 0.5
+const gridCount = recoveryReach / gridStep
+
+/** Offsets to try when the car's own spot is blocked, nearest first. Ties keep a fixed order. */
+const nearbyOffsets = Array.from({ length: (2 * gridCount + 1) ** 2 }, (_, i) => ({
+  x: ((i % (2 * gridCount + 1)) - gridCount) * gridStep,
+  z: (Math.floor(i / (2 * gridCount + 1)) - gridCount) * gridStep,
+}))
+  .map((offset) => ({ ...offset, distance: Math.hypot(offset.x, offset.z) }))
+  .filter(({ distance }) => distance <= recoveryReach)
+  .sort((a, b) => a.distance - b.distance)
 
 /** An upright placement on the ground. Heading is in radians: 0 faces -Z, positive turns left. */
 export interface Spot {
@@ -90,12 +87,12 @@ export function isNearlyStill(linearVelocity: Vec3, angularVelocity: Vec3) {
 
 /**
  * Horizontal heading (radians, 0 facing -Z, positive turning left) from any 3D rotation.
- * Uses the body forward axis when it has a horizontal component, falling back to the
- * body right axis if the car is balanced vertically on its nose or tail.
+ * Uses the body forward axis, or the right axis within about 6 degrees of vertical. A car
+ * standing on its nose or tail can rest slightly past vertical, which reverses the forward axis.
  */
 export function uprightHeading(rotation: Quat) {
   const forward = toWorld(rotation, { x: 0, y: 0, z: -1 })
-  if (Math.hypot(forward.x, forward.z) > 1e-6) return Math.atan2(-forward.x, -forward.z)
+  if (Math.hypot(forward.x, forward.z) > 0.1) return Math.atan2(-forward.x, -forward.z)
   const right = toWorld(rotation, { x: 1, y: 0, z: 0 })
   if (Math.hypot(right.x, right.z) > 1e-6) return Math.atan2(-right.z, right.x)
   return 0
@@ -198,18 +195,14 @@ export class RecoveryTracker {
 /**
  * Find a clear upright spot for a recovering car without placing it inside a wall or the other car.
  *
- * Deterministic search order:
- *   1. The car's current (x, z) keeping its heading.
- *   2. Expanding rings around (x, z) keeping its heading, skipping candidates separated by a static wall.
- *   3. The car's start (x, z) keeping its heading, then with start.heading, then expanding rings around start.
- *   4. Returns null if every candidate is blocked so recovery can wait instead of overlapping.
+ * Tries the car's own spot, then a grid around it from nearest to farthest, always keeping its
+ * heading and never crossing a static wall. Returns null if all are blocked, so recovery waits.
  */
 export function findRecoverySpot(
   grounds: Grounds,
   side: Side,
   origin: Vec3,
   heading: number,
-  start: Spot,
   occupied: readonly OccupiedSpot[] = [],
 ): Spot | null {
   const shape = new R.Cuboid(boxHalfX, boxHalfY, boxHalfZ)
@@ -245,27 +238,12 @@ export function findRecoverySpot(
     )
   }
 
-  const searchRings = (center: { readonly x: number; readonly z: number }, yaw: number): Spot | null => {
-    for (const radius of recoveryFallbackRadii) {
-      for (const [dx, dz] of fallbackDirections) {
-        const candidate: Spot = { x: center.x + dx * radius, z: center.z + dz * radius, heading: yaw }
-        if (!wallBetween(center, candidate) && clear(candidate)) return candidate
-      }
-    }
-    return null
+  // The first offset is zero, the car's own spot.
+  for (const offset of nearbyOffsets) {
+    const candidate: Spot = { x: origin.x + offset.x, z: origin.z + offset.z, heading }
+    if (!wallBetween(origin, candidate) && clear(candidate)) return candidate
   }
-
-  const here: Spot = { x: origin.x, z: origin.z, heading }
-  if (clear(here)) return here
-
-  const nearby = searchRings(origin, heading)
-  if (nearby) return nearby
-
-  const atStartSameHeading: Spot = { x: start.x, z: start.z, heading }
-  if (clear(atStartSameHeading)) return atStartSameHeading
-  if (clear(start)) return start
-
-  return searchRings(start, start.heading)
+  return null
 }
 
 /** Place a car upright on its wheels at spot and clear all linear and angular motion. */
