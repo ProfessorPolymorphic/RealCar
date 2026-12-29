@@ -14,7 +14,7 @@ Build a desktop browser driving test with TypeScript, Vite, Three.js and Rapier.
 
 Try two presets in a small yard with one fixed gun, a limited-arc alternative, directional armor, simple damage and one pursuing AI. Add two-player split-screen, a match clock, a result and immediate rematch.
 
-**Progress** — [Solo and two-player duels](../README.md#first-duel) are playable offline. The HUD uses one upright type family and keeps key lists in Controls. Physical controller checks, balance tuning and the human playtest remain open.
+**Progress** — [Solo and two-player duels](../README.md#first-duel) are playable offline. The HUD uses one upright type family and keeps key lists in Controls. A flipped car now [recovers](systems/competition-rules.md#first-duel-rollover-recovery) after three seconds. In the [AI balance report](design/duel-balance.md) the Bruiser wins every round, so balance needs human evidence next. Physical controller checks, balance tuning and the human playtest remain open.
 
 **Check** — use the [duel playtest](game-design.md). Look for different tactics, understood losses and voluntary rematches. Address camera confusion and helpless endgames here.
 
@@ -27,6 +27,8 @@ This is a design milestone between the duel and the garage. Use the [No. 27 refe
 ## v0.3 — The Engineering Garage
 
 Expose the parts model through a spatial editor with detailed, individually selectable mechanical components. Include hardpoints, placement volumes, individual armor panels, clearance feedback, power, cost, axle loads, saved blueprints and rapid test drives.
+
+**Progress** — The [parts catalog and blueprint format](systems/vehicle-construction.md#current-implementation) are in place and supply the four existing setups. An [inspection prototype](design/garage-prototype.md) tests selecting parts in 3D. Driving a car from any blueprint, saving, clearance checks and editing remain open.
 
 **Check** — build two viable cars on the same chassis. Save, reload and verify that placements, derived values and handling survive the round trip.
 
