@@ -1,9 +1,10 @@
 import { idle, type DriverCommand } from './drive.ts'
-import { dt, type Setup } from './spec.ts'
+import { dt } from './spec.ts'
 import type { Pose } from './world.ts'
 
 export interface Result {
-  setup: Setup
+  /** Names the tested car in the results. */
+  setup: string
   acceleration: number
   braking: number
   radius: number
@@ -31,7 +32,7 @@ export class Trial {
   readonly transitions: number[] = []
   private elapsed = 0
 
-  constructor(setup: Setup) {
+  constructor(setup: string) {
     this.measurements = { setup, acceleration: 0, braking: 0, radius: 0, roll: 0, front: 0, rear: 0 }
   }
 

@@ -1,17 +1,18 @@
 import { maxLoad, applyTireForces } from './tires.ts'
 import R from '@dimforge/rapier3d-compat'
 import { Drive, type DriverCommand } from './drive.ts'
-import { barriers, bumps, dt, gravity, hullHalfWidth, radius, rest, specification, wheels, type Setup } from './spec.ts'
+import { derive } from '../parts/blueprint.ts'
+import { barriers, blueprintOf, bumps, dt, gravity, hullHalfWidth, radius, rest, wheels, type Design } from './spec.ts'
 
 export class Car {
   readonly body: R.RigidBody
   readonly controller: R.DynamicRayCastVehicleController
   private forces: ReturnType<typeof applyTireForces> = []
   readonly drive = new Drive()
-  readonly spec: ReturnType<typeof specification>
+  readonly spec: ReturnType<typeof derive>
 
-  constructor(world: R.World, setup: Setup, x: number) {
-    this.spec = specification(setup)
+  constructor(world: R.World, design: Design, x: number) {
+    this.spec = derive(blueprintOf(design))
     const body = (this.body = world.createRigidBody(
       R.RigidBodyDesc.dynamic()
         .setTranslation(x, 0.62, 0)
@@ -98,7 +99,7 @@ export class Car {
 export type Pose = ReturnType<Car['snapshot']>
 
 export interface Layout {
-  readonly setups: readonly Setup[]
+  readonly setups: readonly Design[]
   readonly walls: readonly (typeof barriers)[number][]
 }
 
@@ -107,18 +108,19 @@ export class Grounds {
   readonly cars: Car[]
   tick = 0
 
-  constructor(setup: Setup | Layout, count = 1) {
+  /** Build the test course for copies of one design, or a layout with its own walls and cars. */
+  constructor(design: Design | Layout, count = 1) {
     this.world.timestep = dt
     this.world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0))
-    const { walls, setups } = typeof setup === 'string'
-      ? { walls: [...bumps, ...barriers], setups: Array<Setup>(count).fill(setup) }
-      : setup
+    const { walls, setups } = typeof design === 'object' && 'setups' in design
+      ? design
+      : { walls: [...bumps, ...barriers], setups: Array<Design>(count).fill(design) }
     for (const b of walls) {
       this.world.createCollider(
         R.ColliderDesc.cuboid(b.width / 2, b.height / 2, b.length / 2).setTranslation(b.x, b.height / 2, b.z),
       )
     }
-    this.cars = setups.map((id, i) => new Car(this.world, id, (i - (setups.length - 1) / 2) * 3.1))
+    this.cars = setups.map((car, i) => new Car(this.world, car, (i - (setups.length - 1) / 2) * 3.1))
   }
 
   /** Advance one tick. Power is the share of engine torque each car has left, full by default. */

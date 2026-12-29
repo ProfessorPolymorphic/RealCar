@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { weather } from './surfaces.ts'
-import { axle, mount, radius, rest, setups, wheels, type Setup } from '../sim/spec.ts'
+import { axle, blueprintOf, mount, radius, rest, wheels, type Design } from '../sim/spec.ts'
 import type { Pose } from '../sim/world.ts'
 import { batch, box, mesh, paint, quad, rod, sign, texture, type XYZ } from './shapes.ts'
 
@@ -277,6 +277,9 @@ export class Coupe {
   })
   readonly root: T.Group
   private readonly tires = wheels.map(() => wheel())
+  /** Templates for one ballast plate and its legs. Installed copies share their geometry. */
+  private readonly plate = new T.Group()
+  private readonly legs = new T.Group()
   private readonly ballast = new T.Group()
   private readonly shade = new T.Mesh(
     new T.PlaneGeometry(3.28, 7),
@@ -296,21 +299,30 @@ export class Coupe {
   constructor(scene: T.Object3D, rival = false) {
     this.root = body(this.lamps, rival)
     this.root.add(...this.tires, this.ballast)
-    box(this.ballast, iron, 1.04, 0.16, 0.56, 0, 0, 0)
-    for (const s of [-1, 1]) box(this.ballast, yellow, 0.065, 0.17, 0.58, s * 0.347, 0, 0)
+    box(this.plate, iron, 1.04, 0.16, 0.56, 0, 0, 0)
+    for (const s of [-1, 1]) box(this.plate, yellow, 0.065, 0.17, 0.58, s * 0.347, 0, 0)
     for (const side of [-1, 1]) {
-      rod(this.ballast, iron, 0.034, [side * 0.42, -0.08, -0.2], [side * 0.6, -0.34, -0.28])
-      rod(this.ballast, iron, 0.034, [side * 0.42, -0.08, 0.2], [side * 0.6, -0.58, 0.33])
+      rod(this.legs, iron, 0.034, [side * 0.42, -0.08, -0.2], [side * 0.6, -0.34, -0.28])
+      rod(this.legs, iron, 0.034, [side * 0.42, -0.08, 0.2], [side * 0.6, -0.58, 0.33])
     }
-    batch(this.ballast)
+    batch(this.plate)
+    batch(this.legs)
     this.configure('A')
     scene.add(this.root, this.shade)
   }
 
-  configure(setup: Setup) {
-    const part = setups[setup]
-    this.ballast.position.set(0, part.y, part.z)
-    this.ballast.visible = part.y > 0
+  /** Show the ballast this design installs. The other parts are still drawn as part of the body. */
+  configure(design: Design) {
+    this.ballast.clear()
+    for (const { part, position, rotation } of blueprintOf(design).parts) {
+      if (part !== 'ballast-250') continue
+      // The bodywork hides whatever fits inside it. Only a raised plate stands on legs.
+      const plate = this.plate.clone()
+      if (position.y > 0) plate.add(this.legs.clone())
+      plate.position.copy(position)
+      plate.quaternion.copy(rotation)
+      this.ballast.add(plate)
+    }
   }
 
   update(a: Pose, b: Pose, t: number, brake: boolean) {
