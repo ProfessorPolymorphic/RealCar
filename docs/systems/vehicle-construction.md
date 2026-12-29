@@ -30,6 +30,10 @@ The [parts catalog](../../src/parts/catalog.ts) holds one chassis and three part
 
 A [blueprint](../../src/parts/blueprint.ts) is plain JSON data with a schema version, catalog version, chassis ID and installed parts. Each installed part has its own ID, a catalog part ID, an optional label, and a position and rotation from the body origin. That origin lies midway between the axles, with +X right, +Y up and -Z forward.
 
-`derive` recomputes mass, center of mass, axle loads and total cost from a blueprint. It rejects unknown part or chassis IDs and unsupported versions with an error naming the problem. It does not check the shape of loaded data. Setups A to D are [preset blueprints](../../src/parts/presets.ts), and the simulation reads its mass boxes from the result.
+`derive` recomputes mass, center of mass, axle loads and total cost from a blueprint. It rejects unknown part or chassis IDs and unsupported versions with an error naming the problem. It expects well-formed data. Setups A to D are [preset blueprints](../../src/parts/presets.ts), and the simulation reads its mass boxes from the result.
+
+[Loading](../../src/parts/load.ts) checks untrusted data before anything uses it. It rejects unsupported versions, unknown or repeated IDs, missing or non-finite numbers, parts more than 10 m from the body origin and rotations that are not unit quaternions. The error names the affected part. Unknown fields are dropped. Export writes the same JSON that import reads.
+
+The [blueprint store](../../src/parts/storage.ts) saves blueprints by name in browser storage, one entry each. Saves stay in that browser on that machine, so use an exported file to move or back up a design. No screen uses the store yet. Whether parts fit together is not checked.
 
 Service connections, damage states, links, station assignments, clearance checks and event limits remain to be built.
