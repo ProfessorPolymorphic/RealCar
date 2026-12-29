@@ -40,7 +40,7 @@ export function derive(blueprint: Blueprint) {
     { name, mass, half }: ChassisDefinition | PartDefinition,
     { x, y, z }: Transform['position'],
     rotation: Transform['rotation'],
-  ) => ({ name, mass, x, y, z, rotation, half: [...half] })
+  ) => ({ name, mass, x, y, z, rotation: { ...rotation }, half: [...half] })
 
   const placed = [place(base, base.position, { x: 0, y: 0, z: 0, w: 1 })]
   let cost = base.cost

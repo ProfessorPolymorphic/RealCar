@@ -37,6 +37,16 @@ test.each(ids)('setup %s keeps its parts, mass, center of mass and axle loads', 
   expect(setups[id]).toEqual(plate)
 })
 
+test('changing a returned specification leaves the presets and later specifications alone', () => {
+  const before = ids.map((id) => structuredClone(specification(id)))
+  for (const part of specification('D').parts) {
+    Object.assign(part.rotation, { y: Math.SQRT1_2, w: Math.SQRT1_2 })
+    part.half[0] = 9
+    part.x = 9
+  }
+  expect(ids.map((id) => specification(id))).toEqual(before)
+})
+
 test('cost adds the chassis and every installed part', () => {
   expect(ids.map((id) => specification(id).cost)).toEqual([8500, 8650, 8650, 8650])
 })
