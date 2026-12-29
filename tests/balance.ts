@@ -13,5 +13,5 @@ function format(rows: readonly BalanceSummary[]) {
 }
 
 await R.init()
-console.log('AI vs AI duel balance: 20 deterministic starts per combination; median excludes draws.')
+console.log('AI vs AI duel balance: 20 deterministic starts per combination; median covers knockouts only.')
 console.log(format(runBalance()))

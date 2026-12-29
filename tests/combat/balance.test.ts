@@ -1,5 +1,6 @@
 import R from '@dimforge/rapier3d-compat'
 import { beforeAll, expect, test } from 'vitest'
+import { starts as bases } from '../../src/combat/yard.ts'
 import { balanceStarts, playRound, summarize } from './balance.ts'
 
 beforeAll(async () => {
@@ -9,6 +10,21 @@ beforeAll(async () => {
 test('the same seed gives the same AI duel twice', () => {
   const combination = { mount: 'pivot', bruiserSide: 0, swappedStarts: false } as const
   expect(playRound(combination, 3)).toEqual(playRound(combination, 3))
+})
+
+test('starts vary both ways on every axis and swapping exchanges the same pair', () => {
+  const seeds = Array.from({ length: 20 }, (_, seed) => seed)
+  for (const side of [0, 1] as const) {
+    for (const axis of ['x', 'z', 'heading'] as const) {
+      const shifts = seeds.map((seed) => balanceStarts(seed, false)[side][axis] - bases[side][axis])
+      expect(Math.min(...shifts)).toBeLessThan(0)
+      expect(Math.max(...shifts)).toBeGreaterThan(0)
+    }
+  }
+  for (const seed of seeds) {
+    const [south, north] = balanceStarts(seed, false)
+    expect(balanceStarts(seed, true)).toEqual([north, south])
+  }
 })
 
 test('starts stay in the yard and counting separates wins, draws and faces', () => {

@@ -34,27 +34,29 @@ export interface BalanceSummary extends Combination {
 const faces: readonly Face[] = ['front', 'rear', 'left', 'right']
 const emptyHits = (): FaceHits => ({ front: 0, rear: 0, left: 0, right: 0 })
 
-/** A small integer PRNG keeps start variation repeatable without random or clock state. */
+/** SplitMix32 spreads neighboring seeds and keeps starts repeatable without random or clock state. */
 function offsets(seed: number) {
-  let state = (seed + 1) >>> 0
+  let state = seed | 0
   return Array.from({ length: 6 }, () => {
-    state ^= state << 13
-    state ^= state >>> 17
-    state ^= state << 5
-    return ((state >>> 0) / 0x1_0000_0000 - 0.5) * 2
+    state = (state + 0x9e3779b9) | 0
+    let mixed = Math.imul(state ^ (state >>> 16), 0x21f0aaad)
+    mixed = Math.imul(mixed ^ (mixed >>> 15), 0x735a2d97)
+    return (((mixed ^ (mixed >>> 15)) >>> 0) / 0x1_0000_0000 - 0.5) * 2
   })
 }
 
-/** Both cars remain near their original half of the yard, at least 30 m apart. */
+/** Both cars stay near their original end of the yard. Swapping exchanges the same two starts. */
 export function balanceStarts(seed: number, swapped: boolean): Pair<Start> {
   if (!Number.isInteger(seed) || seed < 0) throw new Error('seed must be a non-negative integer')
   const noise = offsets(seed)
-  const bases = swapped ? [starts[1], starts[0]] : starts
-  return bases.map((base, side) => ({
-    x: base.x + noise[side * 3] * 3,
-    z: base.z + noise[side * 3 + 1] * 2,
-    heading: base.heading + noise[side * 3 + 2] * 0.16,
-  })) as unknown as Pair<Start>
+  const vary = (base: Start, first: number): Start => ({
+    x: base.x + noise[first] * 3,
+    z: base.z + noise[first + 1] * 2,
+    heading: base.heading + noise[first + 2] * 0.16,
+  })
+  const south = vary(starts[0], 0)
+  const north = vary(starts[1], 3)
+  return swapped ? [north, south] : [south, north]
 }
 
 function loadout(name: Build, mount: MountKind): Loadout {
