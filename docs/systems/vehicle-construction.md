@@ -32,7 +32,7 @@ A [blueprint](../../src/parts/blueprint.ts) is plain JSON data with a schema ver
 
 `derive` recomputes mass, center of mass, axle loads and total cost from a blueprint. It rejects unknown part or chassis IDs and unsupported versions with an error naming the problem. It expects well-formed data. Setups A to D are [preset blueprints](../../src/parts/presets.ts), and the simulation reads its mass boxes from the result.
 
-[Loading](../../src/parts/load.ts) checks untrusted data before anything uses it. It rejects unsupported versions, unknown or repeated IDs, missing or non-finite numbers, parts more than 10 m from the body origin and rotations that are not unit quaternions. The error names the affected part. Unknown fields are dropped. Export writes the same JSON that import reads.
+[Loading](../../src/parts/load.ts) checks untrusted data before anything uses it. It rejects unsupported versions, unknown or repeated IDs, missing or non-finite numbers, more than 256 parts, parts more than 10 m from the body origin along any axis and rotations that are not unit quaternions. The error names the affected part. Unknown fields are dropped. Export writes the same JSON that import reads.
 
 The [blueprint store](../../src/parts/storage.ts) saves blueprints by name in browser storage, one entry each. Saves stay in that browser on that machine, so use an exported file to move or back up a design. No screen uses the store yet. Whether parts fit together is not checked.
 

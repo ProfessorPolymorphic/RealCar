@@ -3,7 +3,22 @@ import { exportBlueprint, importBlueprint } from './load.ts'
 
 const prefix = 'realcar:blueprint:'
 
-/** Saved blueprints by name, one entry each, so a damaged entry cannot take the others with it. */
+/** The form names are saved in. Accented letters can be typed two ways that look the same. */
+const tidy = (name: string) => name.trim().normalize('NFC')
+
+/** Run a storage call and explain a failure. Any of them can throw when site data is blocked. */
+function attempt<T>(failure: string, call: () => T): T {
+  try {
+    return call()
+  } catch (cause) {
+    throw Error(failure, { cause })
+  }
+}
+
+/**
+ * Saved blueprints by name, one entry each, so a damaged entry cannot take the others with it.
+ * `save` and `has` take a name as typed. `load` and `remove` take a name exactly as `names` lists it.
+ */
 export class BlueprintStore {
   private readonly storage: Storage
 
@@ -14,44 +29,54 @@ export class BlueprintStore {
 
   /** Names in alphabetical order, including entries that no longer load. */
   names(): string[] {
-    return Array.from({ length: this.storage.length }, (_, i) => this.storage.key(i))
+    const keys = attempt('Could not read saved blueprints. Browser storage is blocked.', () =>
+      Array.from({ length: this.storage.length }, (_, i) => this.storage.key(i)),
+    )
+    return keys
       .filter((key) => key !== null)
       .filter((key) => key.startsWith(prefix))
       .map((key) => key.slice(prefix.length))
       .sort((a, b) => a.localeCompare(b))
   }
 
-  has(name: string) {
-    return this.storage.getItem(prefix + name.trim()) !== null
+  /** Whether saving under this name would replace a blueprint. */
+  has(name: string): boolean {
+    const key = tidy(name)
+    if (!key) return false
+    return attempt(
+      'Could not read saved blueprints. Browser storage is blocked.',
+      () => this.storage.getItem(prefix + key) !== null,
+    )
   }
 
-  /** Save under a name, replacing any blueprint already there. Returns the trimmed name. */
+  /** Save under a name, replacing any blueprint already there. Returns the name as listed. */
   save(name: string, blueprint: Blueprint): string {
-    const key = name.trim()
+    const key = tidy(name)
     if (!key) throw Error('Enter a name for this blueprint.')
     const json = exportBlueprint(blueprint)
-    try {
-      this.storage.setItem(prefix + key, json)
-    } catch (cause) {
-      throw Error(`Could not save "${key}". Browser storage is full or blocked.`, { cause })
-    }
+    attempt(`Could not save "${key}". Browser storage is full or blocked.`, () =>
+      this.storage.setItem(prefix + key, json),
+    )
     return key
   }
 
   /** Read a saved blueprint. Throws when the name is missing or the saved data is damaged. */
   load(name: string): Blueprint {
-    const key = name.trim()
-    const json = this.storage.getItem(prefix + key)
-    if (json === null) throw Error(`No saved blueprint is named "${key}".`)
+    const json = attempt(`Could not load "${name}". Browser storage is blocked.`, () =>
+      this.storage.getItem(prefix + name),
+    )
+    if (json === null) throw Error(`No saved blueprint is named "${name}".`)
     try {
       return importBlueprint(json)
     } catch (cause) {
       const reason = cause instanceof Error ? cause.message : String(cause)
-      throw Error(`Could not load "${key}". ${reason}`, { cause })
+      throw Error(`Could not load "${name}". ${reason}`, { cause })
     }
   }
 
   remove(name: string) {
-    this.storage.removeItem(prefix + name.trim())
+    attempt(`Could not remove "${name}". Browser storage is blocked.`, () =>
+      this.storage.removeItem(prefix + name),
+    )
   }
 }

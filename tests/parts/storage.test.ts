@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
 import { derive, type Blueprint } from '../../src/parts/blueprint.ts'
-import { exportBlueprint, importBlueprint, loadBlueprint } from '../../src/parts/load.ts'
+import { exportBlueprint, importBlueprint, loadBlueprint, maxParts } from '../../src/parts/load.ts'
 import { presets } from '../../src/parts/presets.ts'
 import { BlueprintStore } from '../../src/parts/storage.ts'
 
@@ -56,7 +56,8 @@ test.each<[string, unknown, string]>([
   ['an unknown chassis', { ...presets.A, chassis: 'van' }, 'Unknown chassis "van".'],
   ['parts that are not a list', { ...presets.A, parts: { length: 1 } }, 'Blueprint parts must be a list.'],
   ['a null part', { ...presets.A, parts: [null] }, 'Part 1 must be an object.'],
-  ['a blank id', withPart({ id: ' ' }), 'Part 1 id must be text.'],
+  ['a blank id', withPart({ id: ' ' }), 'Part 1 id must not be blank.'],
+  ['a gap in the list', { ...presets.A, parts: [engine, , engine] }, 'Part 2 must be an object.'],
   ['a repeated id', { ...presets.A, parts: [engine, engine] }, 'Part id "engine" is used more than once.'],
   ['an unknown part', withPart({ part: 'v9' }), 'Unknown part "v9" installed as "engine".'],
   ['a numeric label', withPart({ label: 7 }), 'Part "engine" label must be text.'],
@@ -66,10 +67,35 @@ test.each<[string, unknown, string]>([
   ['an infinite position', withPart({ position: { x: 0, y: Infinity, z: 0 } }), 'position y must be a finite number.'],
   ['a text position', withPart({ position: { x: '1', y: 0, z: 0 } }), 'position x must be a finite number.'],
   ['a distant part', withPart({ position: { x: 0, y: 0, z: 1e300 } }), 'position z must be within 10 m of the car.'],
+  ['a part just out of reach', withPart({ position: { x: 10.01, y: 0, z: 0 } }), 'position x must be within 10 m of the car.'],
+  ['a part just out of reach behind', withPart({ position: { x: 0, y: -10.01, z: 0 } }), 'position y must be within 10 m of the car.'],
+  ['no rotation', withPart({ rotation: null }), 'Part "engine" rotation must be an object.'],
+  ['a missing rotation axis', withPart({ rotation: { x: 0, y: 0, z: 0 } }), 'rotation w must be a finite number.'],
+  ['a blank label', withPart({ label: '' }), 'Part "engine" label must not be blank.'],
   ['a zero rotation', withPart({ rotation: { x: 0, y: 0, z: 0, w: 0 } }), 'rotation must be a unit quaternion.'],
   ['a stretched rotation', withPart({ rotation: { x: 0, y: 1, z: 0, w: 1 } }), 'rotation must be a unit quaternion.'],
 ])('loading rejects %s', (_, data, message) => {
   expect(() => loadBlueprint(data)).toThrow(message)
+})
+
+test('loading accepts parts at the edge of reach', () => {
+  const data = withPart({ position: { x: 10, y: -10, z: 10 } })
+  expect(loadBlueprint(data)).toEqual(data)
+})
+
+test('loading limits the number of parts', () => {
+  const crowd = (count: number) => ({
+    ...presets.A,
+    parts: Array.from({ length: count }, (_, i) => ({ ...engine, id: `part-${i}` })),
+  })
+  expect(loadBlueprint(crowd(maxParts)).parts).toHaveLength(maxParts)
+  expect(() => loadBlueprint(crowd(maxParts + 1))).toThrow(`Blueprint has ${maxParts + 1} parts. The limit is ${maxParts}.`)
+})
+
+test('a mirrored centerline part round trips as plain zero', () => {
+  const loaded = loadBlueprint(withPart({ position: { x: -0, y: 0, z: -1.25 } }))
+  expect(loaded.parts[0].position.x).toBe(0)
+  expect(importBlueprint(exportBlueprint(loaded))).toEqual(loaded)
 })
 
 test('import reports text that is not JSON', () => {
@@ -103,6 +129,8 @@ test('saving replaces the same name, and removing leaves other entries alone', (
   store.save('Two', presets.C)
   store.save('One', presets.D)
   expect(store.load('One')).toEqual(presets.D)
+  expect(store.has('One')).toBe(true)
+  expect(store.has('  One ')).toBe(true)
   store.remove('One')
   expect(store.has('One')).toBe(false)
   expect(store.names()).toEqual(['Two'])
@@ -125,4 +153,36 @@ test('a failed save keeps the previous version', () => {
   storage.setItem = () => { throw new DOMException('full', 'QuotaExceededError') }
   expect(() => store.save('One', presets.B)).toThrow('Could not save "One". Browser storage is full or blocked.')
   expect(store.load('One')).toEqual(presets.A)
+})
+
+test('entries with names this store would not write can be loaded and removed on their own', () => {
+  store.save('Foo', presets.A)
+  storage.setItem('realcar:blueprint: Foo ', exportBlueprint(presets.B))
+  storage.setItem('realcar:blueprint:', exportBlueprint(presets.C))
+  expect(store.names().toSorted()).toEqual(['', ' Foo ', 'Foo'])
+  expect(store.load(' Foo ')).toEqual(presets.B)
+  store.remove(' Foo ')
+  store.remove(' Foo ')
+  store.remove('')
+  expect(store.names()).toEqual(['Foo'])
+  expect(store.load('Foo')).toEqual(presets.A)
+  expect(store.has('  ')).toBe(false)
+})
+
+test('names that look the same share one save', () => {
+  expect(store.save('Cafe\u0301', presets.A)).toBe('Caf\u00e9')
+  expect(store.has('Cafe\u0301')).toBe(true)
+  store.save('Caf\u00e9', presets.B)
+  expect(store.names()).toEqual(['Caf\u00e9'])
+})
+
+test('blocked storage is reported by every operation', () => {
+  const blocked = () => { throw new DOMException('denied', 'SecurityError') }
+  Object.assign(storage, { key: blocked, getItem: blocked, setItem: blocked, removeItem: blocked })
+  Object.defineProperty(storage, 'length', { get: blocked })
+  expect(() => store.names()).toThrow('Could not read saved blueprints. Browser storage is blocked.')
+  expect(() => store.has('One')).toThrow('Could not read saved blueprints. Browser storage is blocked.')
+  expect(() => store.load('One')).toThrow('Could not load "One". Browser storage is blocked.')
+  expect(() => store.save('One', presets.A)).toThrow('Could not save "One". Browser storage is full or blocked.')
+  expect(() => store.remove('One')).toThrow('Could not remove "One". Browser storage is blocked.')
 })

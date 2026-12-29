@@ -4,6 +4,9 @@ import { derive, schemaVersion, supported, type Blueprint, type InstalledPart } 
 /** Farthest a part may sit from the body origin on each axis, in metres. Catches corrupt data, not poor fit. */
 export const reach = 10
 
+/** Far above any sensible car. Each part adds work to every tick, and many thousands crash the physics engine. */
+export const maxParts = 256
+
 type Fields = Record<string, unknown>
 
 function check(ok: boolean, problem: string): asserts ok {
@@ -16,13 +19,15 @@ function fields(value: unknown, name: string): Fields {
 }
 
 function text(value: unknown, name: string) {
-  check(typeof value === 'string' && value.trim() !== '', `${name} must be text.`)
+  check(typeof value === 'string', `${name} must be text.`)
+  check(value.trim() !== '', `${name} must not be blank.`)
   return value
 }
 
 function number(value: unknown, name: string) {
   check(typeof value === 'number' && Number.isFinite(value), `${name} must be a finite number.`)
-  return value
+  // JSON has no negative zero, so drop it here to keep round trips exact.
+  return value === 0 ? 0 : value
 }
 
 function installed(value: unknown, index: number): InstalledPart {
@@ -64,7 +69,10 @@ export function loadBlueprint(data: unknown): Blueprint {
   supported('parts catalog', catalog, catalogVersion)
   const chassis = text(source.chassis, 'Chassis')
   check(Array.isArray(source.parts), 'Blueprint parts must be a list.')
-  const parts = source.parts.map(installed)
+  const count = source.parts.length
+  check(count <= maxParts, `Blueprint has ${count} parts. The limit is ${maxParts}.`)
+  // Unlike map, from visits gaps in the list.
+  const parts = Array.from(source.parts, installed)
   const seen = new Set<string>()
   for (const { id } of parts) {
     check(!seen.has(id), `Part id "${id}" is used more than once.`)
